@@ -41,7 +41,7 @@ Rounds: 2
 
 If a delegate gives no score, write `no score`. Do not invent one. After the table, list the filed and dropped findings, each with its reason. If the PR is open, edit the description. Do not post a comment for this. If there is no PR, put the same results in the final reply only.
 
-Make the fixes triage kept, then request another review. A fixed blocker stays open until a review confirms the fix. Continue until no blocking finding is open by the repo's bar. A round whose only fixes were non-blocking still gets a review of those fixes; it checks them and doesn't reopen the whole change.
+Make the fixes triage kept, then request another review. A fixed blocker stays open until a review confirms the fix. Continue until no blocking finding is open by the repo's bar. After a round whose only kept fixes were non-blocking, those fixes still get a review: tell the delegates to check only those fixes, not the whole change.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to keep scope limited.
 
