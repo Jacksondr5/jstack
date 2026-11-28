@@ -1,6 +1,5 @@
 # J5 Code skill catalog. Settings → Skills installs the groups you pick.
 # Maintenance rules are in AGENTS.md.
-# Not installed from the catalog: take-the-wheel
 groups:
   review:
     description: Get a change reviewed by a council of models until no blocking finding is open, and give a PR its before/after screenshots and videos.
