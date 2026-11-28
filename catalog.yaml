@@ -14,3 +14,6 @@ groups:
   t3code-giveback:
     description: For agents giving J5 Code fixes back to T3 Code. Loads itself in a pingdotgg/t3code checkout.
     skills: [t3code-giveback]
+  outer-loop:
+    description: Use the Outer Loop Hub through the ol CLI. Loads when an agent's instructions say to use Outer Loop.
+    skills: [outer-loop]
