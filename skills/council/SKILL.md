@@ -15,7 +15,7 @@ Bring in three delegates to help with the user's request, usually for review or 
 
 In J5 Code, use `orchestrator_capabilities` to resolve the models, then `delegate_task` to start one delegate per model in parallel. Elsewhere, use the harness's subagent tools. If you cannot reach three providers, or a named member is unavailable, report it instead of substituting.
 
-Give each delegate the request and relevant context. For review or feedback, keep their work read-only. Collect their responses and summarize the useful findings, disagreements, and recommended next steps.
+Give each delegate the request and relevant context. For review or feedback, keep their work read-only. Tell each delegate not to run `rm -f` or `rm -rf`, even on a temp directory it made: Codex asks the user to approve every one, even with full access, and the delegate stops until someone answers. Leave temp directories in place instead. Collect their responses and summarize the useful findings, disagreements, and recommended next steps.
 
 Do not wait idle. When a result arrives, check its findings against the code at once and decide what to fix while the other delegates run. Do not edit files while a delegate still reviews the same checkout. If the user's instructions mark a delegate as non-blocking, do not wait for it; treat a late result as feedback and do not record its score.
 
