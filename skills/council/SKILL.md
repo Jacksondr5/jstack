@@ -15,13 +15,13 @@ Bring in three delegates to help with the user's request, usually for review or 
 
 In J5 Code, use `orchestrator_capabilities` to resolve the models. Where you can, keep the same reviewers across rounds, re-reviewing in their own sessions, for example reviewer seats in a Crew. Otherwise use `delegate_task` to start one delegate per model in parallel each round. Elsewhere, use the harness's subagent tools. If you cannot reach three providers, or a named member is unavailable, report it instead of substituting.
 
-Give each delegate the request and relevant context, and point it at the repo's review bar: its review guide, such as `REVIEWING.md`, or the review rules in its `AGENTS.md` where there is no guide. From round 2, the brief also lists each earlier finding and what was done with it, including the declined findings and why. For review or feedback, keep their work read-only. Collect their responses and summarize the useful findings, disagreements, and recommended next steps.
+Give each delegate the request and relevant context, and point it at the repo's review bar: its review guide, such as `REVIEWING.md`, or the review rules in its `AGENTS.md` where there is no guide. From round 2, the brief also lists each earlier finding and what was done with it, including the filed and dropped findings and why. For review or feedback, keep their work read-only. Collect their responses and summarize the useful findings, disagreements, and recommended next steps.
 
-Triage every round, before fixing anything. Check each finding against the code and decide it by the repo's bar: blocking, fix in this PR, file a follow-up, or drop. Drop rare edge cases, hardening beyond the bar's threat model, and polish the bar doesn't ask for, each with one line why.
+Triage every round. Check each finding against the code and decide it by the repo's bar: mark whether it blocks, then fix it in this PR, file a follow-up, or drop it. Every blocking finding is fixed in this PR. Drop what the bar leaves out, such as rare edge cases, hardening beyond its threat model, and polish it doesn't ask for, each with one line why. Make no fix until the whole round is triaged.
 
 Do not wait idle. When a result arrives, check its findings against the code at once and decide what to fix while the other delegates run. Do not edit files while a delegate still reviews the same checkout. If the user's instructions mark a delegate as non-blocking, do not wait for it; treat a late result as feedback and do not record its score.
 
-If you were spawned by another agent to complete this task, and the repo's review guide doesn't say who decides findings, pass the review findings and your decisions to it for its sign-off.  Wait until you have all the findings and decisions from the council before passing them.  That agent has more context on what the user wants and will provide judgement or ask the user for their final say.  Wait for their decision before making any changes.
+If the repo's review bar says who decides findings, follow it: decide yourself only if that is you, and otherwise pass your findings and decisions to that agent, escalating as the bar says. If it doesn't say, and you were spawned by another agent to complete this task, pass the review findings and your decisions to it for its sign-off.  Wait until you have all the findings and decisions from the council before passing them.  That agent has more context on what the user wants and will provide judgement or ask the user for their final say.  Wait for their decision before making any changes.
 
 For a code review, ask each delegate for a score out of 10. Scores are recorded; they don't decide when to stop. Count each full review pass as one round. A review after fixes starts a new round.
 
@@ -41,7 +41,7 @@ Rounds: 2
 
 If a delegate gives no score, write `no score`. Do not invent one. After the table, list the filed and dropped findings, each with its reason. If the PR is open, edit the description. Do not post a comment for this. If there is no PR, put the same results in the final reply only.
 
-Make the changes triage kept, then request another review. Continue until no blocking finding is open by the repo's bar.
+Make the fixes triage kept, then request another review. A fixed blocker stays open until a review confirms the fix. Continue until no blocking finding is open by the repo's bar.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to keep scope limited.
 
