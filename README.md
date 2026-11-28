@@ -11,7 +11,6 @@ and fall back to the harness's own tools when they are not.
 | Skill | Say | What it does |
 | --- | --- | --- |
 | [`council`](skills/council/SKILL.md) | "council" | Asks Claude Opus, GPT Sol, and Grok (when available) for a review, triages each round by the repo's review bar, and repeats until no blocking finding is open. Scores go in the PR description. |
-| [`take-the-wheel`](skills/take-the-wheel/SKILL.md) | "take the wheel" | Hands the agent the work end to end, with nobody watching. Grants permission to use the test methods it needs without asking first. |
 | [`pr-evidence`](skills/pr-evidence/SKILL.md) | (loads itself when a PR needs screenshots or video) | How to capture before/after evidence, upload images and videos to GitHub, check the links, and present them in the PR. |
 | [`j5code`](skills/j5code/SKILL.md) | (loads itself in a `Jacksondr5/j5code` checkout) | My maintainer rules for J5 Code: who merges what, where give-backs go, and live and mobile testing. |
 | [`outer-loop`](skills/outer-loop/SKILL.md) | (agents whose instructions say to use Outer Loop) | How Directors, the CoS, the Planner and the look-back use the Outer Loop Hub through the `ol` CLI: what goes in, writing asks, deadlines, relaying Jackson's words, posting drafts. |
@@ -46,8 +45,7 @@ catalog source to `https://github.com/Jacksondr5/jstack.git` or to the absolute
 path of a local clone, pick the groups you want and apply. J5 Code links the
 skills into `~/.agents/skills/` and `~/.claude/skills/` rather than copying
 them, so a local clone's edits reach agents right away. **Update** pulls a
-GitHub source. `take-the-wheel` isn't in the catalog; install it with the
-`skills` CLI.
+GitHub source.
 
 J5 Code won't replace a skill folder the `skills` CLI installed. Remove those
 copies first, for example `npx skills remove -g -s council`, then apply.
@@ -76,11 +74,10 @@ installs the general rules alone.
 
 ## Credits
 
-`council` and `take-the-wheel` are adapted from Theo Browne's
-[tstack](https://github.com/t3dotgg/tstack). `take-the-wheel` is based on his
-`full-send` skill. His skills are MIT licensed. Each skill adapted from his
-includes his license in `LICENSE.txt`, and names the original in the `metadata`
-field of its `SKILL.md`.
+`council` is adapted from Theo Browne's
+[tstack](https://github.com/t3dotgg/tstack). His skills are MIT licensed. Each
+skill adapted from his includes his license in `LICENSE.txt`, and names the
+original in the `metadata` field of its `SKILL.md`.
 
 ## License
 
