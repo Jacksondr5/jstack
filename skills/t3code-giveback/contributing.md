@@ -48,8 +48,7 @@ Security-shaped items: check https://t3.codes/security-policy, and keep the item
 - **Push** to J5's GitHub fork, which is the fork of t3code: `git push j5 HEAD:refs/heads/<branch>`. The `j5` remote is `https://github.com/Jacksondr5/j5code.git`; add it if it is missing. A builder subagent commits locally, and the agent that owns the item pushes. expo/expo-device-hub work uses `Jacksondr5/expo-device-hub`.
 - **Tests:** focused tests that fail on `main` and pass on the branch, following upstream's AGENTS.md testing rules. Before posting, run `vp run check:changed` and `vp test run <files>`. Revert incidental lockfile churn, and keep dev homes and scratch out of the diff. Use fnm's Node, not an ad-hoc one.
 - **Evidence:** UI changes need before and after captures on matched data, viewport and theme.
-  - Images go on the `j5/evidence` branch of `Jacksondr5/j5code` under `upstream/<slug>/`, embedded as raw URLs. A re-capture gets a new file name, because raw URLs cache.
-  - Videos go up as GitHub user-attachments (see Jackson's global AGENTS.md).
+  - Images and videos go up as GitHub attachments, as the `pr-evidence` skill describes. `j5/evidence` is protected, so never push captures there.
   - A peer tester on a different model usually captures them.
 - **Review:** before posting non-trivial work, use the `council` skill to get a good review. Run the "not checked" items you can, instead of listing them.
 - **Draft the text** into a J5 artifact (`j5_write_artifact`, e.g. `giveback/GB-12-pr.md`). Point the ask's `private.draftPointer` at it. The PR body follows upstream's template: Problem, Change, Scope, Verification. Scope links the issue, or says why a small fix needs none. Verification says how the bug was found, how the fix was checked and what was seen, and names what could not be checked. Then the signature, and the harness line.
