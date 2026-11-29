@@ -3,7 +3,7 @@ name: outer-loop
 description: Use the Outer Loop Hub through the ol CLI. Load it when your instructions say to use Outer Loop.
 ---
 
-<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
+<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
 
 # Outer Loop
 
@@ -22,6 +22,7 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 6. **Relaying Jackson's words:** `--for-jackson` only for what he actually said.
 7. **Retries and refusals:** reuse the request id when retrying. A refusal says why, so don't work around it.
 8. **Drafts you post as yourself:** when the tick says a post is pending, read the draft (`ol item <id> --json`), check the destination in case it already went out, post it if not, then `ol ask mark-posted <id>`. If `mark-posted` says it was already posted, don't post again. *(Decided 2026-11-23, piece 1 decision 7.)*
+9. **Work side (beta):** if you're a work Director, a decision you'd make at level A that sends something or acts for Jackson is filed as level B with `--would-be-a <decision type>` (`ol item file … --level B --would-be-a snow-triage`). Use your domain's types. The marker is how the retro counts each type before Jackson promotes it.
 
 ## Commands
 
@@ -37,6 +38,7 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 | Change an open item | `ol item update <id> --version <n> …` |
 | Close an item | `ol item done <id>` · `ol item drop <id>` |
 | Close an ask at its deadline | `ol ask close-on-default <id>` |
+| Mark a work B ask as would-be-A | `--would-be-a <type>` on `ol item file` / `ol item update` |
 | Confirm a draft you posted | `ol ask mark-posted <id>` |
 | Act on Jackson's words | add `--for-jackson` |
 | Ask Jackson to bind this thread to your role (first time) | `ol role request <role>` |
