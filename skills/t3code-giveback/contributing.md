@@ -40,6 +40,23 @@ Open a `route_decision` ask with your recommendation:
 
 Security-shaped items: check https://t3.codes/security-policy, and keep the item `isPublic: false` until it is filed. 
 
+**Clear cases skip the separate route ask** (Jackson, 2026-11-30). If an item meets all four conditions below, don't open a `route_decision` ask. Go straight to step 3, and bring the route and the exact text together in one `text_approval` ask:
+- it's a bug fix by upstream's test;
+- it's XS–S;
+- it has a check that fails on `main` and passes on the branch;
+- no open upstream PR or issue overlaps it.
+
+Everything else still gets its own route ask first. Either way, nothing goes upstream until he approves the exact text.
+
+**Rulings Jackson has already made.** Apply these, and name the one you applied in your recommendation:
+- **Look and feel:** give back only what is obviously broken, never taste (step 1).
+- **Following upstream's own convention isn't a design choice.** A fix that copies how upstream already does the same thing elsewhere (GB-83 dimmed Android's disabled switch to 64%, as upstream's web switch does) can go as a bug fix. Say in the PR where the convention comes from.
+- **Behaviour changes** go to an Ideas discussion, or are dropped (GB-67, GB-75).
+- **Eval-only or test-only changes** have no proof path in the landing pipeline: it stops them with `stopped-capture-blocked`, and nothing has cleared that stop (GB-79). Expect a person to decide, and say so in the route recommendation.
+- **Anything that needs real Cursor turns** waits until Jackson can reproduce it on his work machine (GB-80).
+- **A contributor's covering PR that the conflict bot closes:** wait 7 days for the author, then offer to give it back with their commits cherry-picked first (step 3, GB-78).
+- **When upstream would treat part of a fix as a feature:** split it. Give back the bug half, and file the feature half as a J5 issue (GB-82 and Jacksondr5/j5code#1291).
+
 ## 3. Prepare [preparing]
 
 - **Branch** from fresh `origin/main` in your J5 worktree, named `fix/<what-it-fixes>`. One underlying problem per PR.
