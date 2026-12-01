@@ -59,6 +59,7 @@ To start an item's agent, the dispatcher uses `j5_spawn_agent` in this project, 
 ## Asking Jackson
 
 - Name items by ID and title together: "GB-2, Steering could explain itself better".
+- Open every ask, in the dashboard and the Inbox, with two plain sentences before the options: what a user of T3 Code sees go wrong, and where we found it. Jackson often comes back to an ask days later and shouldn't have to rebuild the context.
 - Lead with what needs him. Give each decision a bold **Decision needed:** line, lettered options, and your recommendation. Put one-line summaries of quiet events after it. Tell him about a merge or close once.
 - Open a dashboard ask for every decision that waits on him, and close it when he answers (see [dashboard.md](dashboard.md)).
 - He decides: whether to give an item back and by which route, every upstream text, fixes for bot findings before they are pushed, bug versus security report, stack versus wait, the order of the PR-slot queue, trade-offs, and moves of our items into a triage board's close or noise bucket. You decide how to validate, test, build and review.
