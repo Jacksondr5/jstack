@@ -3,7 +3,7 @@ name: outer-loop
 description: Use the Outer Loop Hub through the ol CLI. Load it when your instructions say to use Outer Loop.
 ---
 
-<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
+<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
 
 # Outer Loop
 
@@ -39,6 +39,8 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 | Close an item | `ol item done <id>` · `ol item drop <id>` |
 | Close an ask at its deadline | `ol ask close-on-default <id>` |
 | Mark a work B ask as would-be-A | `--would-be-a <type>` on `ol item file` / `ol item update` |
+| File an ask whose draft you'll post yourself | `--draft-sender agent --posts-draft <option id>` on `ol item file` / `ol item update` |
 | Confirm a draft you posted | `ol ask mark-posted <id>` |
 | Act on Jackson's words | add `--for-jackson` |
 | Ask Jackson to bind this thread to your role (first time) | `ol role request <role>` |
+| Before you're bound: see whether Jackson answered your role request | `ol item <role ask id>` |
