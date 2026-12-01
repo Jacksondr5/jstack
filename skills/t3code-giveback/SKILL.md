@@ -43,7 +43,7 @@ Each open item has its own agent, in its own thread in this project. The thread 
 - **Record yourself on the item before other work**: `private.agentName` (your thread's title) and `private.agentAddress` (your participant id, the row marked `self` in `j5_list_participants`). The watcher and the dispatcher find you through these fields.
 - Work only your own item. What you learn about another item goes to its agent (`giveback agents` lists them). A new candidate, or an item with no agent, goes to the dispatcher.
 - The watcher messages you when your item's upstream thread has new activity. Act on it as [contributing.md](contributing.md) step 6 says.
-- When the item closes, finish the close-out, tell Jackson once, and stop. Leave your name on the item.
+- When the item closes, finish the close-out, tell Jackson once, then settle your own thread (`t3_thread_organize` with `action: settle`) and stop. Leave your name on the item.
 
 **The dispatcher** is one agent, in the thread titled "Giveback dispatcher". `giveback agents` prints its address. It does not work items. It:
 

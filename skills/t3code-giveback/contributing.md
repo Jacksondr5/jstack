@@ -149,3 +149,4 @@ What we do:
 
 - Set the outcome: `merged`, `fixed_by_maintainer_pr`, `taken_over`, `covered_by_contributor`, `fixed_upstream`, `closed_by_upstream`, `not_a_giveback`, `parked` or `dropped`. Stop watching a closed item.
 - **J5 follow-up.** When the fix is upstream, J5 drops its own copy at its next upstream advance. That means retiring a FORK.md case, or a D-number in `docs/j5/product/upstream.md`, in the J5 Code source. Record it as `followUpState: owed` with a `followUpNote` naming what to retire. Tell the J5 advance tracker issue on `Jacksondr5/j5code`. That work happens in J5 Code, not here.
+- **Settle.** Once the outcome, the follow-up and the one report to Jackson are done, the item's agent settles its own thread (`t3_thread_organize` with `action: settle`).
