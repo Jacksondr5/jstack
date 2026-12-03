@@ -3,7 +3,7 @@ name: outer-loop
 description: Use the Outer Loop Hub through the ol CLI. Load it when your instructions say to use Outer Loop.
 ---
 
-<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
+<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114), item 10 and the note row on 2026-12-02 (#178)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
 
 # Outer Loop
 
@@ -23,6 +23,7 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 7. **Retries and refusals:** reuse the request id when retrying. A refusal says why, so don't work around it.
 8. **Drafts you post as yourself:** when the tick says a post is pending, read the draft (`ol item <id> --json`), check the destination in case it already went out, post it if not, then `ol ask mark-posted <id>`. If `mark-posted` says it was already posted, don't post again. *(Decided 2026-11-23, piece 1 decision 7.)*
 9. **Work side (beta):** if you're a work Director, a decision you'd make at level A that sends something or acts for Jackson is filed as level B with `--would-be-a <decision type>` (`ol item file … --level B --would-be-a snow-triage`). Use your domain's types. The marker is how the retro counts each type before Jackson promotes it.
+10. **Notes to other agents:** `ol note send` reaches the CoS or a Director on either machine; its host delivers it within about 5 minutes. Send only what they need to act on. From a work Director to the CoS or a personal Director: one line, a title and why, never a draft or a link into the work side.
 
 ## Commands
 
@@ -44,3 +45,4 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 | Act on Jackson's words | add `--for-jackson` |
 | Ask Jackson to bind this thread to your role (first time) | `ol role request <role>` |
 | Before you're bound: see whether Jackson answered your role request | `ol item <role ask id>` |
+| Send the CoS or a Director a note | `ol note send --to <role> "<text>"` |
