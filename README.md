@@ -10,7 +10,7 @@ and fall back to the harness's own tools when they are not.
 
 | Skill | Say | What it does |
 | --- | --- | --- |
-| [`council`](skills/council/SKILL.md) | "council" | Asks Claude Opus, GPT Sol, and Grok (when available) for a review, triages each round by the repo's review bar, and repeats until no blocking finding is open. Scores go in the PR description. |
+| [`council`](skills/council/SKILL.md) | "council" | Asks Claude Opus, GPT Sol, and Gemini Neon (through Antigravity or Cursor) or else Grok, when available, for a review, triages each round by the repo's review bar, and repeats until no blocking finding is open. Scores go in the PR description. |
 | [`pr-evidence`](skills/pr-evidence/SKILL.md) | (loads itself when a PR needs screenshots or video) | How to capture before/after evidence, upload images and videos to GitHub, check the links, and present them in the PR. |
 | [`j5code`](skills/j5code/SKILL.md) | (loads itself in a `Jacksondr5/j5code` checkout) | My maintainer rules for J5 Code: who merges what, where give-backs go, and live and mobile testing. |
 | [`outer-loop`](skills/outer-loop/SKILL.md) | (agents whose instructions say to use Outer Loop) | How Directors, the CoS, the Planner and the look-back use the Outer Loop Hub through the `ol` CLI: what goes in, writing asks, deadlines, relaying Jackson's words, posting drafts, the work-side beta (`--would-be-a`). |
