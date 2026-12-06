@@ -56,4 +56,4 @@ When the work changes UI, give every delegate this rule. Judge each "after" scre
 Evidence pairs always show the full screen, plus a crop when the change is small.
 
 ## Council Members
-Include the latest version of Claude Opus and GPT Sol in each council.  If those are not available, stop and ask for help.  For the third member, include a Grok model if one is available; otherwise the latest Gemini Neon through Antigravity, if it is available.
+Include the latest version of Claude Opus and GPT Sol in each council.  If those are not available, stop and ask for help.  For the third member, include the latest Gemini Neon, through Antigravity or Cursor, if it is available; otherwise a Grok model, if one is available.
