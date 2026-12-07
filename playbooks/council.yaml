@@ -1,0 +1,84 @@
+title: Council review of a PR or PR stack
+description: >-
+  The J5 steps for running the `council` skill on one PR or PR stack. A Council Runner captains a
+  Review Crew of three persistent reviewer seats (Claude Opus, GPT Sol, and Gemini Neon or Grok)
+  until the merge. The skill holds the rules (triage, the UI review rule, which seats each round
+  wakes, the stop rule, the table); these steps say how to carry them out with the crew.
+steps:
+  - id: intake
+    title: Get ready
+    prompt: |
+      You are the Captain, and every step is yours; the reviewer seats own none. Load the
+      `council` skill if it isn't loaded: its rules apply at every step.
+      1. From your brief, record: the PR link(s) and, for a stack, each layer's base and head; the
+         head SHA; the Builder's participant name; the review bar; and whether the change touches
+         UI.
+      2. Check the Builder's ready note against the skill's first paragraph: open review comments
+         addressed, known fixes in, checks run. If it isn't ready, tell the Builder what's missing
+         and wait.
+      3. Sync your checkout to the head SHA (`git fetch origin`, `git checkout --detach <sha>`).
+      4. Give each seat a finding prefix and keep it for every round: `C` for claude-reviewer,
+         `G` for gpt-reviewer, `N` for gemini-reviewer.
+  - id: review
+    title: Run a round
+    prompt: |
+      Wake the seats the skill's round rules name (round 1: all three). Send each one its round
+      brief with `j5_send_message` (`expect_reply: true`), all at once. The brief has what the
+      skill asks for, plus:
+      - the round number, the PR link(s), and the seat's finding prefix;
+      - the range: round 1 is the whole change (merge base to head, per layer for a stack);
+        later rounds are the fix diff only, `<previous head>..<new head>`;
+      - when the change touches UI, the skill's UI review rule and the PR's before/after
+        screenshots. Download them and attach them with `t3_attachment_prepare_upload`, so every
+        seat can see them;
+      - a request for one reply.
+
+      Don't change your checkout until every woken seat has replied. Triage each reply as it
+      arrives, and move on once all of this round's replies are in. If a seat's run fails, retry
+      it once, then follow the skill's rule for a delegate that fails partway, telling your Eng
+      Lead where it says to stop.
+  - id: triage
+    title: Triage the round
+    prompt: |
+      Triage every finding by the skill's rules. You are the one who decides; escalate only as
+      your instructions say, and triage the rest while you wait.
+      File follow-ups now, in repos the user owns, and note the numbers.
+      Then update the `## Council review` section of the PR description in the skill's format.
+      Read the description first and replace only that section. For a stack, each layer's
+      description records the rounds that covered it.
+  - id: fix
+    title: Send the fix brief
+    prompt: |
+      If triage kept no fixes, no blocking finding is open, and every earlier fix has been
+      checked, move to the next step.
+
+      Otherwise send the Builder one consolidated fix brief for the round. For each kept finding
+      give its id, blocking or not, `file:line`, what is wrong, and the fix you expect. List the
+      filed and dropped findings in a line each, so the Builder doesn't fix them. Ask for one
+      reply with the new head SHA and what was done for each.
+
+      If the Builder disputes a finding, rule on it from the evidence. If the Builder still
+      disagrees, take it to your Eng Lead and wait for that call before the next round.
+
+      When the Builder's reply arrives, sync your checkout to the new head, then go back to the
+      `review` step with `j5_playbook_reselect`.
+  - id: clean
+    title: Report clean and hold until merge
+    prompt: |
+      The council is clean: no blocking finding is open, and every kept fix has been checked.
+      1. Make sure the `## Council review` section is final.
+      2. Tell the Builder and your Eng Lead the council is clean at `<head SHA>`.
+      3. Wait for the merge, and don't wake the seats. The Builder tells you about every push
+         after your clean report. For anything but a rebase without conflicts, sync your checkout
+         to the new head, then go back to `review` with `j5_playbook_reselect`. That round covers
+         only the new diff.
+  - id: retire
+    title: Retire on merge
+    prompt: |
+      When the Builder reports the merge:
+      1. Archive the Review Crew with `j5_archive_crew`. Retiring it on merge is already agreed.
+         If the archive asks for confirmation, tell your Eng Lead what it listed and don't retry
+         without an answer.
+      2. Send your Eng Lead the final table, the filed follow-ups with their numbers, and the
+         dropped findings with their reasons.
+      3. Complete the playbook with `j5_playbook_complete`, then stop. Your Eng Lead retires you.
