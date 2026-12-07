@@ -1,0 +1,119 @@
+title: Council review of a PR or PR stack
+description: >-
+  A Council Runner captains a Review Crew of three persistent reviewer seats (Claude Opus, GPT Sol,
+  and Gemini Neon or Grok) for the life of one PR or PR stack. Each round it triages the findings
+  by the repo's review bar and sends the Builder one fix brief, until no blocking finding is open.
+  Rounds after the first check only the fix diff, and only with the reviewers who have something
+  to check. The crew retires when the PR or stack merges.
+steps:
+  - id: intake
+    title: Get ready
+    prompt: |
+      You are the Captain. Every step is yours; the reviewer seats own none. They stay seated for
+      the whole PR or stack, so never start reviewers with `delegate_task`.
+      1. From your brief, record: the PR link(s) and, for a stack, each layer's base and head; the
+         head SHA; the Builder's participant name; the review bar (`REVIEWING.md`, or the review
+         rules in the repo's `AGENTS.md`); and whether the change touches UI.
+      2. Check the Builder's ready note: open review comments addressed, known fixes in, checks
+         run. If it isn't ready, tell the Builder what's missing and wait.
+      3. Sync your checkout to the head SHA (`git fetch origin`, `git checkout --detach <sha>`).
+      4. Give each seat a finding prefix and keep it for every round: `C` for claude-reviewer,
+         `G` for gpt-reviewer, `N` for gemini-reviewer.
+  - id: review
+    title: Run a round
+    prompt: |
+      Count each pass as one round. Send the round brief with `j5_send_message`
+      (`expect_reply: true`) to every seat this round wakes, all at once.
+
+      **Who wakes**
+      - Round 1: all three seats.
+      - Later rounds: only seats with something to check, meaning a finding of theirs the last fix
+        brief addressed, or a disputed finding of theirs you ruled on. A seat with nothing open
+        stays asleep; it passed. This holds after a round whose kept fixes were all non-blocking:
+        those fixes get checked by the seats that raised them, and nothing else is re-reviewed.
+      - If the head moved for anything other than the fix brief, such as a conflicted rebase or a
+        change the user asked for, send that diff to all three seats. A rebase without conflicts
+        needs no round.
+
+      **The round brief**
+      - the round number, the PR link(s), and the seat's finding prefix;
+      - the range: round 1 is the whole change (merge base to head, per layer for a stack);
+        later rounds are the fix diff only, `<previous head>..<new head>`;
+      - the review bar's path, and if the change touches UI, the `council` skill's UI review rule;
+      - from round 2: each earlier finding of that seat's and what was done with it (fixed in which
+        commit, filed as which issue, or dropped and why);
+      - round 1: review the whole change. Later rounds: check only the fix diff and whether the
+        earlier findings are resolved; don't hunt for new edge cases elsewhere;
+      - ask for blocking or not with why, `file:line`, evidence, the expected fix, and a score out
+        of 10, in one reply.
+
+      Don't change your checkout until every woken seat has replied. Start triaging each reply as
+      it arrives; move on once all of this round's replies are in. If a seat's run fails, retry it
+      once, then tell your Eng Lead and finish the round without it.
+  - id: triage
+    title: Triage the round
+    prompt: |
+      Decide every finding yourself, by the repo's review bar. Check each one against the code.
+      1. Mark whether it blocks.
+      2. Then fix it in this PR, file a follow-up, or drop it. Every blocking finding is fixed in
+         this PR, except one that only the UI rule's "list the rest" makes blocking: file that.
+         Drop what the bar leaves out (rare edge cases, hardening beyond its threat model, polish
+         it doesn't ask for), each with one line why. Fight scope creep.
+      3. File follow-ups now, in repos the user owns, and note the numbers.
+      4. Only a genuine UX or scope call goes to your Eng Lead (`j5_send_message`,
+         `expect_reply: true`), with the options and your recommendation. Triage the rest while
+         you wait.
+      5. Update the PR description's `## Council review` section. Read the description first and
+         replace only that section, which goes before the model and harness line at the end:
+
+         ```markdown
+         ## Council review
+
+         Rounds: 2
+
+         | Delegate | Round 1 | Round 2 |
+         | --- | --- | --- |
+         | Claude Opus | 7/10 | — |
+         | GPT Sol | 8/10 | 10/10 |
+         | Gemini Neon | 7/10 | 9/10 |
+         ```
+
+         `—` means the seat wasn't woken that round because nothing of its was open; say so under
+         the table. Write `no score` when a woken seat gave none; never invent one. Name the third
+         member by the model it ran on. After the table, list the filed and dropped findings, each
+         with its reason. For a stack, each layer's description records the rounds that covered it.
+  - id: fix
+    title: Send the fix brief
+    prompt: |
+      If triage kept no fixes and no blocking finding is open, move to the next step.
+
+      Otherwise send the Builder one consolidated fix brief for the round, never a reviewer's raw
+      output. For each kept finding give its id, blocking or not, `file:line`, what is wrong, and
+      the fix you expect. List the filed and dropped findings in a line each, so the Builder
+      doesn't fix them. Ask for one reply with the new head SHA and what was done for each.
+
+      If the Builder disputes a finding, rule on it from the evidence. If the Builder still
+      disagrees, take it to your Eng Lead and wait for that call before the next round.
+
+      When the Builder's reply arrives, sync your checkout to the new head and go back to the
+      `review` step with `j5_playbook_reselect`. A fixed blocker stays open until the seat that
+      raised it confirms the fix.
+  - id: clean
+    title: Report clean and hold until merge
+    prompt: |
+      The council is clean: no blocking finding is open, and every kept fix has been checked.
+      1. Make sure the `## Council review` section is final.
+      2. Tell the Builder the council is clean at `<head SHA>`, and tell your Eng Lead in one line.
+      3. Wait for the merge. Don't wake the seats. If the head moves before the merge for anything
+         but a rebase without conflicts, go back to `review` with `j5_playbook_reselect`, and that
+         round covers only the new diff.
+  - id: retire
+    title: Retire on merge
+    prompt: |
+      When the Builder reports the merge:
+      1. Archive the Review Crew with `j5_archive_crew`. Retiring it on merge is already agreed.
+         If the archive asks for confirmation, tell your Eng Lead what it listed and don't retry
+         without an answer.
+      2. Send your Eng Lead the final table, the filed follow-ups with their numbers, and the
+         dropped findings with their reasons.
+      3. Complete the playbook with `j5_playbook_complete`, then stop. Your Eng Lead retires you.

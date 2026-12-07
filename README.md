@@ -10,11 +10,67 @@ and fall back to the harness's own tools when they are not.
 
 | Skill | Say | What it does |
 | --- | --- | --- |
-| [`council`](skills/council/SKILL.md) | "council" | Asks Claude Opus, GPT Sol, and Gemini Neon (through Antigravity or Cursor) or else Grok, when available, for a review, triages each round by the repo's review bar, and repeats until no blocking finding is open. Scores go in the PR description. |
+| [`council`](skills/council/SKILL.md) | "council" | Asks Claude Opus, GPT Sol, and Gemini Neon (through Antigravity or Cursor) or else Grok, when available, for a review, triages each round by the repo's review bar, and repeats until no blocking finding is open. Scores go in the PR description. In J5 Code, the [`council` playbook](#personas-and-playbooks) runs it with reviewer seats kept for every round. |
 | [`pr-evidence`](skills/pr-evidence/SKILL.md) | (loads itself when a PR needs screenshots or video) | How to capture before/after evidence, upload images and videos to GitHub, check the links, and present them in the PR. |
 | [`j5code`](skills/j5code/SKILL.md) | (loads itself in a `Jacksondr5/j5code` checkout) | My maintainer rules for J5 Code: who merges what, where give-backs go, and live and mobile testing. |
 | [`outer-loop`](skills/outer-loop/SKILL.md) | (agents whose instructions say to use Outer Loop) | How Directors, the CoS, the Planner and the look-back use the Outer Loop Hub through the `ol` CLI: what goes in, writing asks, deadlines, relaying Jackson's words, posting drafts, the work-side beta (`--would-be-a`). |
 | [`t3code-giveback`](skills/t3code-giveback/SKILL.md) | (loads itself in a `pingdotgg/t3code` checkout) | Briefs agents giving J5 Code fixes back to T3 Code: Jackson's rules for posting upstream, the lifecycle of an item, and the giveback dashboard. |
+
+## Personas and playbooks
+
+For [J5 Code](https://github.com/Jacksondr5/j5code), [`personas/`](personas)
+holds a chain of agents and [`playbooks/`](playbooks) the council they run on
+each PR:
+
+```text
+Director (standing, one domain)
+└── Eng Lead (one epic; retires when it closes)
+    └── per PR or PR stack (retire on merge)
+        ├── Builder
+        └── Council Runner ── Review Crew: three reviewer seats
+```
+
+| Persona | Model | What it does |
+| --- | --- | --- |
+| [`director`](personas/director.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns a domain and the user's intent for it. Starts one Eng Lead per epic and retires it when the epic closes. |
+| [`eng-lead`](personas/eng-lead.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns one epic. Splits it into PRs or stacks, briefs a Builder and a Council Runner for each, settles escalated calls, and retires finished teams. Never watches PRs or runs councils. |
+| [`builder`](personas/builder.yaml) | Opus 5.5, high, on Claude | Builds one PR or stack: code, CI, rebases, evidence, PR watching. Applies the Council Runner's fix briefs. |
+| [`council-runner`](personas/council-runner.yaml) | Opus 5.5, high, on Claude | Runs the [`council`](playbooks/council.yaml) playbook for one PR or stack: triages each round, sends the Builder one fix brief per round, keeps the PR's `## Council review` table. |
+| [`council-reviewer-claude`](personas/council-reviewer-claude.yaml) | Opus 5.5, high, on Claude, read-only | A reviewer seat, kept for every round of one PR or stack. |
+| [`council-reviewer-gpt`](personas/council-reviewer-gpt.yaml) | GPT Sol (`gpt-6.2-sol`), high, on Codex, read-only | The same, on GPT Sol. |
+| [`council-reviewer-gemini`](personas/council-reviewer-gemini.yaml) | Gemini Neon, high, on Antigravity, else Grok | The same, on the third provider. Full access, because neither harness can enforce read-only; its instructions forbid changes. |
+
+Model IDs are exact. When a newer model ships, update the `modelRoute` entries.
+
+### Set them up
+
+1. In **Settings → Agent Setup**, under **Library sources**, add the
+   `personas` folder of your clone. Add that folder, not the clone's root: the
+   library reads every YAML file under a source, and `catalog.yaml` and the
+   playbooks aren't personas.
+2. In the playbook library's actions menu, add the clone's `playbooks` folder
+   as a source.
+3. Agents pick these personas themselves (a Director starts Eng Leads, an Eng
+   Lead starts Builders), so **Settings → Agent Setup → Crews → Models for
+   custom members** must check each persona's model and reasoning level.
+   Otherwise every launch waits for **Allow this once**.
+4. Turn on **Auto-approve new Crews** if you don't want to approve each Review
+   Crew's roster yourself.
+5. Start a Director from the composer's **Persona** control.
+
+### Claude LC
+
+Directors and Eng Leads run long and keep what they've learned, so they prefer
+a second Claude instance that doesn't compact on its own. Workers are bounded
+and use the default instance, which does. Without Claude LC, the leadership
+personas fall back to the default instance.
+
+1. **Settings → Providers → Add provider**, choose Claude, and name it
+   `Claude LC`. Check that the instance ID is `claudeAgent_claude_lc`.
+2. On Claude LC, leave **Auto-compact after** empty and set **Compact idle
+   threads** to **Never**.
+3. On the default Claude instance (`claudeAgent`), set **Auto-compact after**
+   to `400000` and **Compact idle threads** to **Before the cache expires**.
 
 ## Install
 

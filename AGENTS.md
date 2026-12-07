@@ -31,3 +31,17 @@ diff <(ls skills | sort) <({ grep -oE 'skills: \[[^]]*\]' catalog.yaml | sed -E 
 ```
 
 No output means they match.
+
+## Personas and playbooks
+
+`personas/` and `playbooks/` are J5 Code library folders, not skills, so they
+stay out of `catalog.yaml`. Keep the README's persona table in step with
+`personas/`.
+
+- One persona per file, named `<id>.yaml`. One playbook per file in
+  `playbooks/`, named `<name>.yaml` (`.yml` isn't read there).
+- J5 Code parses them as YAML 1.2 with duplicate keys, aliases and custom tags
+  rejected. Quote or rephrase a plain value that contains `: `, or it fails
+  to parse.
+- `modelRoute` entries use exact provider instance IDs, model IDs and option
+  values that J5 Code advertises.
