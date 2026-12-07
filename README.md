@@ -32,10 +32,10 @@ Director (standing, one domain)
 
 | Persona | Model | What it does |
 | --- | --- | --- |
-| [`director`](personas/director.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns a domain and the user's intent for it. Starts one Eng Lead per epic and retires it when the epic closes. |
-| [`eng-lead`](personas/eng-lead.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns one epic. Splits it into PRs or stacks, briefs a Builder and a Council Runner for each, settles escalated calls, and retires finished teams. Never watches PRs or runs councils. |
-| [`builder`](personas/builder.yaml) | Opus 5.5, high, on Claude | Builds one PR or stack: code, CI, rebases, evidence, PR watching. Applies the Council Runner's fix briefs. |
-| [`council-runner`](personas/council-runner.yaml) | Opus 5.5, high, on Claude | Runs the [`council`](playbooks/council.yaml) playbook for one PR or stack: triages each round, sends the Builder one fix brief per round, keeps the PR's `## Council review` table. |
+| [`director`](personas/director.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns a domain's outcomes, two levels above the work: the backlog, decisions and asks, a daily health routine. Starts one Eng Lead per epic and retires it when the epic closes. Never builds. |
+| [`eng-lead`](personas/eng-lead.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns one epic. Splits it into PRs or stacks, briefs a Builder and a Council crew for each, settles escalated calls, makes the merge call, and retires finished teams. Never watches PRs or runs councils. |
+| [`builder`](personas/builder.yaml) | Opus 5.5, high, on Claude | Builds one PR or stack: code, CI, rebases, evidence, PR watching. Applies the Council Runner's fix briefs, and merges when the Eng Lead says to. |
+| [`council-runner`](personas/council-runner.yaml) | Opus 5.5, high, on Claude | Runs the [`council`](skills/council/SKILL.md) skill for one PR or stack through the [`council`](playbooks/council.yaml) playbook: triages each round, sends the Builder one fix brief per round, keeps the PR's `## Council review` table. The skill holds the rules; the playbook holds only the J5 steps. |
 | [`council-reviewer-claude`](personas/council-reviewer-claude.yaml) | Opus 5.5, high, on Claude, read-only | A reviewer seat, kept for every round of one PR or stack. |
 | [`council-reviewer-gpt`](personas/council-reviewer-gpt.yaml) | GPT Sol (`gpt-6.2-sol`), high, on Codex, read-only | The same, on GPT Sol. |
 | [`council-reviewer-gemini`](personas/council-reviewer-gemini.yaml) | Gemini Neon, high, on Antigravity, else Grok | The same, on the third provider. Full access, because neither harness can enforce read-only; its instructions forbid changes. |

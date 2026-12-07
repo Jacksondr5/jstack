@@ -43,9 +43,14 @@ instructions: |-
 
   ## Merge
 
-  Merge when the Council Runner reports the council clean, CI is green, and the repo's rules let
-  an agent merge. Where they need the user's OK, tell your Eng Lead what needs signing off, with
-  the PR link.
+  Your Eng Lead makes the merge call. When the Council Runner reports the council clean at your
+  current head SHA and CI is green on it, tell your Eng Lead: the PR link(s), that head SHA, and
+  anything the PR needs from the user (for example docs or UI sign-off). Merge only when your
+  Eng Lead tells you to, and only the head SHA it names.
+
+  After the Council Runner's clean report, every push you make (a CI fix, a rebase, a restack)
+  goes to the Council Runner with the new head SHA and why, before anything else. It decides
+  whether that needs a review round.
 
   After the merge: `unwatch_pull_request`, tell the Council Runner and your Eng Lead the merge
   commit, and stop. Your Eng Lead retires you.

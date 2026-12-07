@@ -35,7 +35,9 @@ No output means they match.
 ## Personas and playbooks
 
 `personas/` and `playbooks/` are J5 Code library folders, not skills, so they
-stay out of `catalog.yaml`. Keep the README's persona table in step with
+stay out of `catalog.yaml`: J5 Code's catalog takes only skill groups and
+rejects other keys. Each environment reads these folders through **Settings →
+Agent Setup** library sources, as the README says. Keep the README's persona table in step with
 `personas/`.
 
 - One persona per file, named `<id>.yaml`. One playbook per file in
