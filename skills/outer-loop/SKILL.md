@@ -3,7 +3,7 @@ name: outer-loop
 description: Use the Outer Loop Hub through the ol CLI. Load it when your instructions say to use Outer Loop.
 ---
 
-<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114), item 10 and the note row on 2026-12-02 (#178)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
+<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114), item 10 and the note row on 2026-12-02 (#178), the lock-screen line in item 3 on 2026-12-06 (#256)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
 
 # Outer Loop
 
@@ -17,6 +17,8 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
    - A deadline (required for B).
    - For replies: the draft, and a one-line summary of what they said.
    - Link the issue.
+   - **An ask's title and prepared options can show on Jackson's lock screen and Watch** (a level B or C ask, 2 hours before its deadline). Write nothing in them you wouldn't want seen there; put detail in the why line or the thread.
+   - **To reach his lock screen, keep each option to 60 characters on one line.** A longer option keeps the ask off it. **If the answer needs Jackson's own words** (a name, a time, text he writes), file the ask with `--own-words` (`ol item file --kind ask … --own-words`) so it never reaches the lock screen, where a tap can't carry text.
 4. **Tasks for Jackson:** a plain action, a "why", a link to where the work starts, and a first step when it's hard to start.
 5. **Deadlines:** when the tick says an ask's deadline has arrived, act on the default, then `close-on-default`. If you missed it, say so and handle it case by case. An ask's default is Jackson's own pre-approval: when the tick says the default time has come, act on it.
 6. **Relaying Jackson's words:** `--for-jackson` only for what he actually said.
