@@ -125,8 +125,10 @@ global/install.sh --private <dir> --machine <name>
 ```
 
 Rerun it after changing any of those files. It keeps a hand-written
-`~/.codex/AGENTS.md` as a backup before replacing it. Without a private clone it
-installs the general rules alone.
+`~/.codex/AGENTS.md` as a backup before replacing it. If the generated file was
+edited by hand since the last run, it stops and prints the edit: move the edit
+into its source and rerun, or pass `--force` to replace it and keep the edited
+copy as a backup. Without a private clone it installs the general rules alone.
 
 ## Credits
 
