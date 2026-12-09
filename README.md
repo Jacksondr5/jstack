@@ -38,7 +38,7 @@ Director (standing, one domain)
 | [`council-runner`](personas/council-runner.yaml) | Opus 5.5, high, on Claude | Runs the [`council`](skills/council/SKILL.md) skill for one PR or stack through the [`council`](playbooks/council.yaml) playbook: triages each round, sends the Builder one fix brief per round, keeps the PR's `## Council review` table. The skill holds the rules; the playbook holds only the J5 steps. |
 | [`council-reviewer-claude`](personas/council-reviewer-claude.yaml) | Opus 5.5, high, on Claude, read-only | A reviewer seat, kept for every round of one PR or stack. |
 | [`council-reviewer-gpt`](personas/council-reviewer-gpt.yaml) | GPT Sol (`gpt-6.1-sol`), high, on Codex, read-only | The same, on GPT Sol. |
-| [`council-reviewer-gemini`](personas/council-reviewer-gemini.yaml) | Gemini Neon, high, on Antigravity, else Grok | The same, on the third provider. Full access, because neither harness can enforce read-only; its instructions forbid changes. |
+| [`council-reviewer-gemini`](personas/council-reviewer-gemini.yaml) | Gemini Neon, on Antigravity (high), else Cursor | The same, on Gemini. Full access, because neither harness can enforce read-only; its instructions forbid changes. |
 
 Model IDs are exact. When a newer model ships, update the `modelRoute` entries.
 
