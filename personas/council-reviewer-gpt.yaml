@@ -6,7 +6,7 @@ acceptedInput: A round brief from a Council Runner, naming the PR, the commit ra
 access: read-only
 modelRoute:
   - instanceId: codex
-    model: gpt-6.2-sol
+    model: gpt-6.1-sol
     options:
       - id: reasoningEffort
         value: high
