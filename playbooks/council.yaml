@@ -1,7 +1,7 @@
 title: Council review of a PR or PR stack
 description: >-
   The J5 steps for running the `council` skill on one PR or PR stack. A Council Runner captains a
-  Review Crew of three persistent reviewer seats (Claude Opus, GPT 6.1 Sol, and Gemini Neon or Grok)
+  Review Crew of three persistent reviewer seats (Claude Opus, GPT 6.1 Sol, and Gemini Neon)
   until the merge. The skill holds the rules (triage, the UI review rule, which seats each round
   wakes, the stop rule, the table); these steps say how to carry them out with the crew.
 steps:

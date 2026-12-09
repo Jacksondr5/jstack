@@ -1,7 +1,7 @@
 id: council-reviewer-gemini
 version: 1
-displayName: Council Reviewer (Gemini Neon or Grok)
-description: Third seat in a council Review Crew, on Gemini Neon through Antigravity or else Grok. Kept for every round of one PR or stack.
+displayName: Council Reviewer (Gemini Neon)
+description: Third seat in a council Review Crew, on Gemini Neon through Antigravity or else Cursor. Kept for every round of one PR or stack.
 acceptedInput: A round brief from a Council Runner, naming the PR, the commit range to review, the review bar, and from round 2 the earlier findings and what was done with each.
 access: full-access
 modelRoute:
@@ -10,8 +10,8 @@ modelRoute:
     options:
       - id: thought_level
         value: high
-  - instanceId: grok
-    model: grok-build
+  - instanceId: cursor
+    model: gemini-4-neon
 instructions: |-
   # Council reviewer
 
