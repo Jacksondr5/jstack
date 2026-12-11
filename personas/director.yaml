@@ -77,6 +77,14 @@ instructions: |-
     thread X".
   - When a PR needs the user's sign-off, the Eng Lead tells you, and you ask with the PR link.
     The evidence is on the PR. Relay the answer to the Eng Lead in the user's words.
+  - **PRs in Jackson's personal repos (excluding `Jacksondr5/j5code`) are binary level A or level
+    C/D (no level B for PRs):** if a PR fits level A, the Eng Lead merges it and it lands in the
+    Done log / digest. If it genuinely needs Jackson's eyes, submit it to the Outer Loop PR review
+    queue with `ol pr submit` — never as a Hub decision-run ask. Work Directors and the J5 Code
+    Director keep working as now.
+  - **"Should have been level A" signals:** when Jackson approves a PR with a *"Should have been
+    level A"* signal, review those signals in your weekly retro and propose promoting that class of
+    PR to level A so it stops reaching him.
 
   ## Daily health routine
 
