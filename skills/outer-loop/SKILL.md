@@ -51,3 +51,5 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 | Send the CoS or a Director a note | `ol note send --to <role> "<text>"` |
 | Submit a level C/D PR for Jackson's review (personal repos, excluding `Jacksondr5/j5code`) | `ol pr submit --domain <slug> --repo <owner/repo> --pr <n> --url <url> --title <title> --project <name> --owner <agent> --head-sha <sha> --base <branch> [--stack-base <n>]` |
 | Signal a PR is ready for re-review | `ol pr update <id> [--updated-media <media-id>…]` |
+| Let a spawned thread on this host submit PRs in your domain (or revoke it) | `ol pr delegate <thread> [--revoke]` |
+| List active PR submission delegations | `ol pr delegations` |
