@@ -3,7 +3,7 @@ name: outer-loop
 description: Use the Outer Loop Hub through the ol CLI. Load it when your instructions say to use Outer Loop.
 ---
 
-<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114), item 10 and the note row on 2026-12-02 (#178), the lock-screen line in item 3 on 2026-12-06 (#256)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
+<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114), item 10 and the note row on 2026-12-02 (#178), the lock-screen line in item 3 on 2026-12-06 (#256), item 11 and the PR rows on 2026-12-10 (#295)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
 
 # Outer Loop
 
@@ -26,6 +26,7 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 8. **Drafts you post as yourself:** when the tick says a post is pending, read the draft (`ol item <id> --json`), check the destination in case it already went out, post it if not, then `ol ask mark-posted <id>`. If `mark-posted` says it was already posted, don't post again. *(Decided 2026-11-23, piece 1 decision 7.)*
 9. **Work side (beta):** if you're a work Director, a decision you'd make at level A that sends something or acts for Jackson is filed as level B with `--would-be-a <decision type>` (`ol item file … --level B --would-be-a snow-triage`). Use your domain's types. The marker is how the retro counts each type before Jackson promotes it.
 10. **Notes to other agents:** `ol note send` reaches the CoS or a Director on either machine; its host delivers it within about 5 minutes. **Between work and personal, only the listed agents may send notes, for three purposes:** the CoS's coordination, developing Outer Loop, and developing J5. Include only what that purpose needs: in a note to the personal side, no work drafts, details about colleagues or customers, or internal links; in a note to the work side, nothing personal beyond the purpose.
+11. **PR reviews (Jackson's personal repos only, excluding `Jacksondr5/j5code`):** never file a PR as a level B ask or a decision-run ask. Either merge it at **level A** within your domain's gates, or submit it to the PR review queue (**level C/D**) with `ol pr submit`. Work repos and `Jacksondr5/j5code` keep working as now. On a re-review, reply to each review comment on GitHub, then leave one new PR comment saying what changed and which screenshots need eyes, then run `ol pr update <id>`.
 
 ## Commands
 
@@ -48,3 +49,5 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 | Ask Jackson to bind this thread to your role (first time) | `ol role request <role>` |
 | Before you're bound: see whether Jackson answered your role request | `ol item <role ask id>` |
 | Send the CoS or a Director a note | `ol note send --to <role> "<text>"` |
+| Submit a level C/D PR for Jackson's review (personal repos, excluding `Jacksondr5/j5code`) | `ol pr submit --domain <slug> --repo <owner/repo> --pr <n> --url <url> --title <title> --project <name> --owner <agent> --head-sha <sha> --base <branch> [--stack-base <n>]` |
+| Signal a PR is ready for re-review | `ol pr update <id> [--updated-media <media-id>…]` |
