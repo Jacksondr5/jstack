@@ -25,7 +25,7 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 7. **Retries and refusals:** reuse the request id when retrying. A refusal says why, so don't work around it.
 8. **Drafts you post as yourself:** when the tick says a post is pending, read the draft (`ol item <id> --json`), check the destination in case it already went out, post it if not, then `ol ask mark-posted <id>`. If `mark-posted` says it was already posted, don't post again. *(Decided 2026-11-23, piece 1 decision 7.)*
 9. **Work side (beta):** if you're a work Director, a decision you'd make at level A that sends something or acts for Jackson is filed as level B with `--would-be-a <decision type>` (`ol item file … --level B --would-be-a snow-triage`). Use your domain's types. The marker is how the retro counts each type before Jackson promotes it.
-10. **Notes to other agents:** `ol note send` reaches the CoS or a Director on either machine; its host delivers it within about 5 minutes. Send only what they need to act on. From a work Director to the CoS or a personal Director: one line, a title and why, never a draft or a link into the work side.
+10. **Notes to other agents:** `ol note send` reaches the CoS or a Director on either machine; its host delivers it within about 5 minutes. **Between work and personal, only the listed agents may send notes, for three purposes:** the CoS's coordination, developing Outer Loop, and developing J5. Include only what that purpose needs: in a note to the personal side, no work drafts, details about colleagues or customers, or internal links; in a note to the work side, nothing personal beyond the purpose.
 
 ## Commands
 
