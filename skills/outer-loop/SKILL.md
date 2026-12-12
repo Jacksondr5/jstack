@@ -3,8 +3,6 @@ name: outer-loop
 description: Use the Outer Loop Hub through the ol CLI. Load it when your instructions say to use Outer Loop.
 ---
 
-<!-- Approved by Jackson (level D, #67, #71; items 5 and 8 revised 2026-11-23, item 3 on 2026-11-26, item 9 and the would-be-A row on 2026-11-29 (#186), the agent-sent draft and own-role-ask rows on 2026-11-30 (#111, #114), item 10 and the note row on 2026-12-02 (#178), the lock-screen line in item 3 on 2026-12-06 (#256), item 11 and the PR rows on 2026-12-10 (#295)). Content is piece 8's skill outline (08-directors-and-cos.md), what he decided, plus the CLI commands. Source of truth: Jacksondr5/outer-loop agents/skills/outer-loop/SKILL.md; this is the installed copy. -->
-
 # Outer Loop
 
 1. **The Hub is Jackson's attention, and the truth about it.** Re-read before acting; he changes things from other places.
