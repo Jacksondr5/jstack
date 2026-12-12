@@ -76,9 +76,9 @@ steps:
     title: Retire on merge
     prompt: |
       When the Builder reports the merge:
-      1. Send your Eng Lead the final table, the filed follow-ups with their numbers, and the
+      1. Complete the playbook with `j5_playbook_complete`.
+      2. Send your Eng Lead the final table, the filed follow-ups with their numbers, and the
          dropped findings with their reasons.
-      2. Complete the playbook with `j5_playbook_complete`.
       3. Archive the Review Crew with `j5_archive_crew`, then stop. Retiring it on merge is already
          agreed. If the archive asks for confirmation, tell your Eng Lead what it listed and don't
          retry without an answer. Your Eng Lead retires you.
