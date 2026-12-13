@@ -1,76 +1,42 @@
 title: Cut a J5 Code release
 description: >-
-  Take j5/main to a published stable release: cut a nightly, have Jackson run it as his daily
-  driver, settle the release notes (and What's new, when he wants one), promote that exact nightly
-  to stable, land the version bump, and ship mobile. Work on j5/main never pauses. Publishing a
-  stable always needs Jackson's OK. Always pass -R Jacksondr5/j5code to gh.
+  Take j5/main to a published stable: a release-candidate nightly, Jackson's daily-driver soak,
+  release notes he approves, the publish, and mobile. The mechanics are workflow commands; the
+  runbooks hold the details and recovery (docs/j5/runbooks/macos-packaging.md,
+  docs/j5/runbooks/mobile-distribution.md). Work on j5/main never pauses. Publishing always needs
+  Jackson's yes. Always pass -R Jacksondr5/j5code to gh.
 steps:
-  - id: scope
-    title: Check the candidate
+  - id: candidate
+    title: Cut a release candidate
     prompt: |
-      Decide whether j5/main is ready to become a release candidate.
-      - J5 CI on the j5/main head is green: `gh run list -R Jacksondr5/j5code --workflow j5-ci.yml --branch j5/main --limit 1`.
-      - List what has merged since the last stable: `gh release list -R Jacksondr5/j5code --exclude-pre-releases --limit 1`, then `git log --oneline <that tag>..origin/j5/main`.
-      - Find blockers: open `bug` issues filed since the last stable, and anything marked "before stable". Most follow-ups are not blockers. A blocker is a regression users would hit, or something explicitly called out as needed before stable.
-      Record the head SHA and any blockers. If there are blockers, delegate the fixes through the normal build, review and test gates before moving on.
-  - id: cut-nightly
-    title: Cut the release-candidate nightly
+      1. Check j5/main: J5 CI is green on the head (`gh run list -R Jacksondr5/j5code --workflow j5-ci.yml --branch j5/main --limit 1`), and there are no blockers. A blocker is a regression users would hit, or something marked "before stable"; most follow-ups aren't. Fix blockers through the normal gates first.
+      2. Dispatch `gh workflow run j5-nightly.yml -R Jacksondr5/j5code --ref j5/main`. Check the outcome, not the run status: the release targets the head you checked and carries every asset (DMG, ZIP and exe with blockmaps, `nightly*.yml`, `release-metadata.json`, `SHA256SUMS`, both installers, the three `t3-*` archives).
+      3. If GitHub's hosted macOS runners fail, the Mac mini can run the macOS jobs (#1468; lessons on #1453: signing only in Jackson's GUI session, one signing job at a time).
+      Record the head SHA and the nightly tag.
+  - id: soak
+    title: Jackson runs the nightly
     prompt: |
-      Dispatch `gh workflow run j5-nightly.yml -R Jacksondr5/j5code --ref j5/main`, then check the outcome, not the run status:
-      - `gh release view <tag> -R Jacksondr5/j5code` shows every asset: the arm64 DMG and ZIP with their blockmaps, the x64 exe with its blockmap, `nightly-mac.yml`, `nightly.yml`, `release-metadata.json`, `SHA256SUMS`, `install.sh`, `install.ps1`, and the three `t3-*` CLI archives.
-      - Its target commit is the head you recorded.
-      If the run fails, find the root cause in `gh run view --log-failed`, delegate the fix, and cut again.
-      If GitHub's hosted macOS runners are what fails, the macOS jobs can run on the Mac mini through `self_hosted_macos` (#1468). Its runner was removed after 0.0.55, so it needs setting up again, with the lessons on #1453: signing works only inside Jackson's GUI login session, and only one macOS signing job runs at a time.
-      Record the nightly tag.
-  - id: dogfood
-    title: Jackson runs the nightly as his daily driver
-    prompt: |
-      File a Hub task for Jackson (`ol item file --kind task --domain j5-code`) to install the nightly tag and use it for about a day. This is an action for him, not a decision. Name the tag and what changed since the last stable, in a few bullets.
-      While it runs, watch for his reports and for new bugs filed against it. A fix that must ship goes through the normal gates; then go back to cut-nightly for a new candidate.
+      File a Hub task for Jackson (`ol item file --kind task --domain j5-code`) to install the nightly and use it as his daily driver for about a day, with the tag and a few bullets on what changed since the last stable.
+      A fix that must ship goes through the normal gates, then back to `candidate` for a new nightly.
       Move on when Jackson says it's good.
-  - id: whats-new
-    title: Settle the release notes, and What's new if he wants it
+  - id: announce
+    title: Agree the release notes and ask to publish
     prompt: |
-      Jackson reviews how the release is announced before every stable. Start this during dogfooding.
-      1. Ask Jackson whether this release gets a What's new page and in-app highlights, or release notes only. A release that's mostly fixes usually gets notes only.
-      2. Have a delegate draft the GitHub release notes, and, if he wants them, the in-app "What's new" highlights and the marketing page for the version (`apps/j5-marketing`, j5.codes), from what shipped since the last stable. Put the draft in a `release-<x.y.z>/whats-new.md` artifact, with each judgment call phrased as a choice with a recommendation.
-      3. Walk Jackson through it one area at a time: the summary first, then the release notes, then any highlights and marketing page.
-      4. Delegate the agreed changes as PRs. They are docs and UI, so they go to Jackson's Outer Loop PR queue, with screenshots for any visual change.
-      Move on when the release notes are agreed, and any agreed highlights and marketing page are merged or ready to merge with the stable.
-  - id: ask-publish
-    title: Ask to publish the stable
+      Start during the soak.
+      1. Ask Jackson whether this release gets a What's new page and in-app highlights, or release notes only.
+      2. Have a delegate draft the release notes (and any highlights and marketing page, `apps/j5-marketing`) in a `release-<x.y.z>/whats-new.md` artifact, with judgment calls as choices with a recommendation. Walk Jackson through it. PRs for highlights or the page go to his Outer Loop PR queue.
+      3. In-app highlights ship inside the app, so they must be in the final nightly. If they land after it was cut, go back to `candidate`. Only the marketing page can deploy later.
+      4. File one Hub ask to publish: the nightly tag, the stable version, a one-line summary, and your recommendation. Nothing publishes without his yes.
+  - id: release
+    title: Promote, publish the notes and bump
     prompt: |
-      Publishing is external and can't be undone, so it always needs Jackson's OK. File one Hub ask (`ol item file --kind ask --domain j5-code`):
-      - the nightly tag;
-      - the stable version it becomes (the nightly's `x.y.z`);
-      - a one-line summary of what it carries;
-      - your recommendation.
-      There is no default that publishes. Wait for his yes.
-  - id: promote
-    title: Promote the nightly to stable
+      1. Dispatch `gh workflow run j5-stable.yml -R Jacksondr5/j5code --ref j5/main -f nightly=<tag>`. Check: the latest release is `v<x.y.z>`, its tag points at the nightly's commit, and it carries `latest*.yml` and `release-metadata.json` and no `nightly*.yml`. On failure follow the runbook's recovery; never "Re-run all jobs".
+      2. The workflow writes fixed install text, not the agreed notes. Put the agreed notes on the release (`gh release edit v<x.y.z> -R Jacksondr5/j5code --notes-file <file>`, keeping the install text) and check the published page.
+      3. Merge the version-bump PR from `j5/release-<x.y.z>` when CI is green (mechanical, no review panel). Confirm the next nightly counts from the new stable.
+  - id: mobile-and-close
+    title: Ship mobile and close out
     prompt: |
-      Dispatch `gh workflow run j5-stable.yml -R Jacksondr5/j5code --ref j5/main -f nightly=<tag>`. Always pass the tag explicitly. Then check:
-      - `gh api repos/Jacksondr5/j5code/releases/latest --jq .tag_name` is `v<x.y.z>`;
-      - the `v<x.y.z>` tag points at the nightly's commit;
-      - the release carries `latest-mac.yml`, `latest.yml` and `release-metadata.json`, and no `nightly*.yml`.
-      If the run fails, follow the recovery section of `docs/j5/runbooks/macos-packaging.md`. Use "Re-run failed jobs" only when the bump job alone failed. Otherwise dispatch again with the same `-f nightly=<tag>`, and never use "Re-run all jobs".
-      If `j5-stable.yml` isn't on j5/main yet, use the runbook's manual stable steps from the nightly's commit instead.
-  - id: bump
-    title: Land the version bump
-    prompt: |
-      Open a PR from `j5/release-<x.y.z>`, using the link in the J5 Stable run's summary. It sets the four manifests to `x.y.z` and FORK.md's `Released pin:`. When CI is green, squash-merge it; it's mechanical, so it needs no review panel.
-      Then confirm that the next nightly will count from the new stable: `x.y.(z+1)-nightly.*`.
-  - id: mobile
-    title: Ship mobile
-    prompt: |
-      1. Run the TestFlight build with `j5-mobile.yml` from the stable's commit, with submit on. Putting the build in front of testers needs Jackson's yes; ask on the Hub.
-      2. Over-the-air updates are on (#1515). Ask Jackson whether this release publishes one. Publishing an update is external, so it needs his yes, and `docs/j5/runbooks/mobile-distribution.md` has the steps.
-      Move on when the TestFlight build is uploaded and any approved update is published.
-  - id: close-out
-    title: Close out
-    prompt: |
-      - Check that the stable is offered as an update: the installer and the desktop app read `latest*.yml`. Spot-check `install.sh` against the release.
-      - If the release has a marketing page, check that it's live on j5.codes.
-      - Close or update the issues and milestones the release carried, and file any follow-ups found while dogfooding.
-      - Restart the work that was held "until after the release": tell each owning lead.
-      - Record the release in the Director's status artifact, with the version, tag, commit and date.
+      1. Run the TestFlight build (`j5-mobile.yml`, submit on) from the stable's commit. Putting it in front of testers needs Jackson's yes.
+      2. Ask Jackson whether this release publishes an over-the-air update (#1515); it's external and needs his yes.
+      3. Check the stable is offered as an update (`latest*.yml`, `install.sh`), and any marketing page is live.
+      4. Close or update the issues and milestones the release carried. Tell each lead whose work was held "until after the release". Record the release in the Director's status artifact.
