@@ -8,6 +8,13 @@ description: >-
   docs/j5/process/upstream-merge.md, FORK.md ("Advancing") and
   docs/j5/process/editing-upstream-files.md; this playbook orders the work and sets the gates.
   Always pass -R Jacksondr5/j5code to gh. Never touch the live install.
+
+  Use more agents where it helps; the lead decides how many. Hand research-heavy reading
+  (gathering waiting items, reading the upstream delta) to subagents and keep the conclusions.
+  When conflicts are many, split resolution across Builders by area or zone: each resolves its
+  assigned files from the same trial merge in its own worktree, and one integrating Builder
+  commits the single merge. Run independent checks in parallel, such as verification, the live
+  test and Cursor checks. Don't split work that has to happen in order.
 steps:
   - id: freeze
     title: Pick the target and freeze
@@ -70,8 +77,10 @@ steps:
     title: Merge and resolve conflicts by zone
     persona: builder
     prompt: |
-      In your own worktree, on a branch from `origin/j5/main`, run `git merge --no-commit <target>`.
-      `git merge-base HEAD <target>` must be the pin; if not, stop and tell the lead.
+      Each Builder works in its own worktree, on a branch from `origin/j5/main`, with
+      `git merge --no-commit <target>`. `git merge-base HEAD <target>` must be the pin; if not,
+      stop and tell the lead. When several Builders share the work, each resolves only its
+      assigned files, and the integrating Builder brings them together.
       Classify every conflict by zone (AGENTS.md; `vp run fork:why <path>`) and resolve it:
       - J5's domain: adapt J5 code to upstream's new APIs, keeping J5's intent.
       - Seam: take upstream's file and re-apply the smallest seam, per editing-upstream-files.md.
