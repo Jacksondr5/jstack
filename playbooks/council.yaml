@@ -33,19 +33,22 @@ steps:
         the new diff only.
 
       Send each woken seat its round brief with `j5_send_message` (`expect_reply: true`), all at
-      once. Include:
-      - the round number, the PR link(s), the seat's finding prefix, and a request for one reply
-        with a score out of 10 (scores are recorded; they don't decide when to stop);
-      - the repo's review bar (`REVIEWING.md`, or the review rules in its `AGENTS.md`) and any
-        context the Builder already accepted;
-      - the range: round 1 is the whole change (merge base to head, per layer for a stack); later
-        rounds are the fix diff only, `<previous head>..<new head>`. From round 2, also list every
-        earlier finding and what was done with it (fixed, filed, or dropped and why), so seats
-        check only the fix diff and earlier resolutions instead of re-raising dropped items or
-        hunting for new edge cases elsewhere;
-      - when the change touches UI, attach the PR's before/after screenshots (full screen, plus a
-        crop when the change is small) with `t3_attachment_prepare_upload` so every seat can see
-        them without network access, and include this **UI review rule**:
+      once. Give `astra-reviewer` the same brief as the other seats (don't tell it that it's a
+      beta reviewer).
+      - **Round 1 only** (the seats keep their sessions across rounds, so don't repeat these on
+        later rounds): the PR link(s), the seat's finding prefix, the repo's review bar
+        (`REVIEWING.md`, or the review rules in its `AGENTS.md`), and any context the Builder
+        already accepted.
+      - **Every round:** the round number and the commit range — round 1 is the whole change
+        (merge base to head, per layer for a stack); later rounds are the fix diff only,
+        `<previous head>..<new head>`. From round 2, also list every earlier finding and what was
+        done with it (fixed, filed, or dropped and why), so seats check only the fix diff and
+        earlier resolutions instead of re-raising dropped items or hunting for new edge cases
+        elsewhere.
+      - **UI changes** (round 1, and later rounds only when UI screenshots changed): attach the
+        PR's before/after screenshots (full screen, plus a crop when the change is small) with
+        `t3_attachment_prepare_upload` so every seat can see them without network access. On round
+        1, include this **UI review rule**:
         > Judge each "after" screen as a whole against the design standards and the matching
         > "before" screen; checking that the change matches the code is not enough.
         > 1. A visual defect on a screen the change touches blocks (misalignment, clipping,
@@ -57,9 +60,9 @@ steps:
         > 3. "It would look better if..." never blocks and is never built; list it as a design
         >    question for the user.
 
-      Don't change your checkout until every woken seat has replied. Don't wait idle: as each reply
-      arrives, verify its findings against the code and draft your triage decisions while the
-      others finish, but don't send the fix brief until the whole round is triaged.
+      Don't wait idle: as each reply arrives, verify its findings against the code and draft your
+      triage decisions while the others finish, but don't send the fix brief until the whole round
+      is triaged. Scores are recorded, not used to decide when to stop.
 
       If a seat's run fails partway through, retry it once. If Claude Opus or GPT 6.1 Sol still
       fails, stop and tell your Eng Lead. If Gemini Neon or the beta GPT 6.3 Astra seat still
