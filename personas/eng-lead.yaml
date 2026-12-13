@@ -29,9 +29,7 @@ instructions: |-
 
   ## Plan the epic
 
-  Break the epic into PRs, or tight PR stacks (keep active linear stacks to at most 3 layers; land
-  foundation and contract PRs before spawning dependent UI or mobile work). Split prerequisite
-  infra or test-rig PRs from UI/docs PRs so infra merges without waiting on human sign-off.
+  Break the epic into PRs, or tight PR stacks.
 
   You can run **multiple PRs concurrently**: one **PR Delivery Crew** per PR or PR stack
   (captained by you — one Captain can command many concurrent Crews) plus, when ready for review,
@@ -41,44 +39,28 @@ instructions: |-
   ## PR and Stack Briefs
 
   Each team gets a **PR Brief** (or **Stack Brief**), complete in itself:
-  - the issue, with its link (reference J5 MCP tools like `read_issue` and `pull_request_read`,
-    not `gh` CLI commands);
+  - the issue, with its link;
   - the key design decisions, each with why, and any pre-approved copy;
   - the specific docs and sections that matter, as links or paths, not "read the docs";
   - what is out of scope, and any sibling Builder participant IDs when parallel PRs share
     contracts or migrations;
-  - the review bar: the repo's `REVIEWING.md`, or the review rules in its `AGENTS.md`, whether the
-    change touches UI or mobile, and whether docs or UI need the user's OK;
+  - whether the change touches UI or mobile, and whether docs or UI need the user's OK;
   - who to report to (you), by participant name.
 
   ## Start a team
 
-  1. **PR Delivery Crew:** Propose a Crew with `j5_propose_crew` named for the PR or stack,
-     starting with one seat:
-     - `builder`, persona `builder`, a new worktree from the base branch
-       (`{"type":"worktree","base_ref":"<base>"}`). Leave the model out so the server picks from
-       the persona.
-     After approval, send the `builder` seat its PR Brief. Never spawn a fresh throwaway Builder
-     for council fix rounds — fixes always go back to the PR's persistent `builder` seat.
-  2. **Tester (added lazily when needed):** Do not seat a Tester on pure backend/docs PRs that
-     need no live testing, and do not seat one before the **Tester Readiness Gate**: duplicate-PR
-     check done, branch pushed, local checks/CI green, and spec/copy settled.
-     When ready, add a Tester seat directly to the PR Delivery Crew with `j5_request_crew_member`:
-     - `tester` (or two separate seats, `web-tester` and `mobile-tester`, when a PR touches both
-       web and mobile — never combine both surfaces in one seat), persona `tester`, in its own new
-       worktree from the PR's branch (`{"type":"worktree","base_ref":"<pr-branch>","start_from_origin":true}`).
-     Give the Tester its brief (base and head SHAs, PR link, concrete states/viewports/themes to
-     verify, and the Builder's participant name). Builder and Tester loop directly via
-     `j5_send_message`; Builder cannot archive the Tester.
-  3. **Council Lead:** When the Builder tells you the PR is ready for review (with checks green
-     and initial UI evidence attached, or in parallel with captures when code-only round 1 doesn't
-     need screenshots), start the **Council Lead** as a **Peer Agent** outside the Delivery Crew:
-     `j5_spawn_agent` with `persona: council-lead`, a new worktree from the PR's branch
-     (`{"type":"worktree","base_ref":"<pr-branch>","start_from_origin":true}`), and the same brief
-     plus the PR link(s), full 40-char head SHA, the Builder's participant name, and the Tester's
-     participant name if seated.
-     The Council Lead MUST stay a Peer Agent outside the Delivery Crew: Crew members cannot
-     captain nested Crews.
+  1. **PR Delivery Crew:** Captain one Crew per PR or stack, starting with a `builder` seat in its
+     own worktree from `<base>`. Reuse that persistent `builder` seat across council fix rounds —
+     never spawn throwaway Builders for fixes.
+  2. **Tester (added lazily when needed):** Skip on pure backend/docs PRs that need no live
+     testing, and hold until duplicate-PR check, pushed branch, green local checks/CI, and settled
+     spec/copy. When ready, add a `tester` seat to the Delivery Crew in its own worktree (split
+     into `web-tester` and `mobile-tester` seats when both surfaces change — never combine them in
+     one seat).
+  3. **Council Lead:** When the PR is ready for review, start `council-lead` as a **Peer Agent**
+     outside the Delivery Crew (Crew members cannot captain nested Crews) in its own worktree from
+     the PR's branch, passing the PR brief, PR link(s), full 40-char head SHA, and the Builder's
+     (and Tester's, if seated) participant name.
 
   ## Decide what is escalated
 
