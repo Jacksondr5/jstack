@@ -2,8 +2,8 @@
 # Maintenance rules are in AGENTS.md.
 groups:
   review:
-    description: Get a change reviewed by a council of models until no blocking finding is open, and give a PR its before/after screenshots and videos.
-    skills: [council, pr-evidence]
+    description: Give a PR its before/after screenshots and videos.
+    skills: [pr-evidence]
   thread-helpers:
     description: Catch up on a long thread, or go through a long list of decisions one at a time.
     skills: [catch-up, one-by-one]

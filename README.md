@@ -10,7 +10,6 @@ and fall back to the harness's own tools when they are not.
 
 | Skill | Say | What it does |
 | --- | --- | --- |
-| [`council`](skills/council/SKILL.md) | "council" | Asks Claude Opus, GPT Sol, and Gemini Neon (through Antigravity or Cursor) or else Grok, when available, for a review, triages each round by the repo's review bar, and repeats until no blocking finding is open. Scores go in the PR description. In J5 Code, the [`council` playbook](#personas-and-playbooks) runs it with reviewer seats kept for every round. |
 | [`pr-evidence`](skills/pr-evidence/SKILL.md) | (loads itself when a PR needs screenshots or video) | How to capture before/after evidence, upload images and videos to GitHub, check the links, and present them in the PR. |
 | [`j5code`](skills/j5code/SKILL.md) | (loads itself in a `Jacksondr5/j5code` checkout) | My maintainer rules for J5 Code: who merges what, where give-backs go, and live and mobile testing. |
 | [`outer-loop`](skills/outer-loop/SKILL.md) | (agents whose instructions say to use Outer Loop) | How Directors, the CoS, the Planner and the look-back use the Outer Loop Hub through the `ol` CLI: what goes in, writing asks, deadlines, relaying Jackson's words, posting drafts, the work-side beta (`--would-be-a`). |
@@ -27,7 +26,7 @@ Director (standing, one domain)
 └── Eng Lead (one epic; retires when it closes)
     └── per PR or PR stack (retire on merge)
         ├── Builder
-        └── Council Runner ── Review Crew: three reviewer seats
+        └── Council Runner ── Review Crew: four reviewer seats (three regular + one beta)
 ```
 
 | Persona | Model | What it does |
@@ -35,10 +34,11 @@ Director (standing, one domain)
 | [`director`](personas/director.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns a domain's outcomes, two levels above the work: the backlog, decisions and asks, a daily health routine. Starts one Eng Lead per epic and retires it when the epic closes. Never builds. |
 | [`eng-lead`](personas/eng-lead.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns one epic. Splits it into PRs or stacks, briefs a Builder and a Council crew for each, settles escalated calls, makes the merge call, and retires finished teams. Never watches PRs or runs councils. |
 | [`builder`](personas/builder.yaml) | Opus 5.5, high, on Claude | Builds one PR or stack: code, CI, rebases, evidence, PR watching. Applies the Council Runner's fix briefs, and merges when the Eng Lead says to. |
-| [`council-runner`](personas/council-runner.yaml) | Opus 5.5, high, on Claude | Runs the [`council`](skills/council/SKILL.md) skill for one PR or stack through the [`council`](playbooks/council.yaml) playbook: triages each round, sends the Builder one fix brief per round, keeps the PR's `## Council review` table. The skill holds the rules; the playbook holds only the J5 steps. |
+| [`council-runner`](personas/council-runner.yaml) | Opus 5.5, high, on Claude | Runs the self-contained [`council`](playbooks/council.yaml) playbook for one PR or stack: triages each round with skeptical editorial judgment, sends the Builder one fix brief per round, keeps the PR's `## Council review` table, and evaluates the beta Astra seat against GPT 6.1 Sol. |
 | [`council-reviewer-claude`](personas/council-reviewer-claude.yaml) | Opus 5.5, high, on Claude, read-only | A reviewer seat, kept for every round of one PR or stack. |
 | [`council-reviewer-gpt`](personas/council-reviewer-gpt.yaml) | GPT Sol (`gpt-6.1-sol`), high, on Codex, read-only | The same, on GPT Sol. |
 | [`council-reviewer-gemini`](personas/council-reviewer-gemini.yaml) | Gemini Neon, on Antigravity (high), else Cursor | The same, on Gemini. Full access, because neither harness can enforce read-only; its instructions forbid changes. |
+| [`council-reviewer-astra`](personas/council-reviewer-astra.yaml) | GPT Astra (`gpt-6.3-astra`), high, on Codex, read-only | Beta reviewer seat, kept for every round while evaluating Astra 6.3 against GPT 6.1 Sol. |
 
 Model IDs are exact. When a newer model ships, update the `modelRoute` entries.
 
@@ -80,10 +80,10 @@ Use the [`skills` CLI](https://github.com/vercel-labs/skills). It installs to
 
 ```bash
 # From GitHub
-npx skills add Jacksondr5/jstack -g -a claude-code codex -s council
+npx skills add Jacksondr5/jstack -g -a claude-code codex -s pr-evidence
 
 # From a local clone
-npx skills add ~/repos/jacksondr5/jstack -g -a claude-code codex -s council
+npx skills add ~/repos/jacksondr5/jstack -g -a claude-code codex -s pr-evidence
 ```
 
 Use `-s '*'` to install every skill. The CLI copies the skill, so edits to
@@ -104,7 +104,7 @@ them, so a local clone's edits reach agents right away. **Update** pulls a
 GitHub source.
 
 J5 Code won't replace a skill folder the `skills` CLI installed. Remove those
-copies first, for example `npx skills remove -g -s council`, then apply.
+copies first, for example `npx skills remove -g -s pr-evidence`, then apply.
 
 ## Rules for every agent
 
@@ -132,12 +132,9 @@ copy as a backup. Without a private clone it installs the general rules alone.
 
 ## Credits
 
-`council` is adapted from Theo Browne's
-[tstack](https://github.com/t3dotgg/tstack). His skills are MIT licensed. Each
-skill adapted from his includes his license in `LICENSE.txt`, and names the
-original in the `metadata` field of its `SKILL.md`.
+The council review workflow was originally adapted from Theo Browne's
+[tstack](https://github.com/t3dotgg/tstack) (MIT licensed).
 
 ## License
 
-[MIT](LICENSE). The adapted skills also carry Theo's copyright in their
-`LICENSE.txt`.
+[MIT](LICENSE).

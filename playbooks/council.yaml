@@ -1,61 +1,154 @@
 title: Council review of a PR or PR stack
 description: >-
-  The J5 steps for running the `council` skill on one PR or PR stack. A Council Runner captains a
-  Review Crew of three persistent reviewer seats (Claude Opus, GPT 6.1 Sol, and Gemini Neon)
-  until the merge. The skill holds the rules (triage, the UI review rule, which seats each round
-  wakes, the stop rule, the table); these steps say how to carry them out with the crew.
+  Self-contained playbook for a Council Runner running a multi-model review on one PR or PR stack
+  until merge. Captains a Review Crew of persistent reviewer seats (Claude Opus, GPT 6.1 Sol,
+  Gemini Neon, plus GPT 6.3 Astra in beta), filters findings with skeptical editorial judgment,
+  sends one consolidated fix brief per round, and reports how the beta Astra seat performed
+  relative to GPT 6.1 Sol.
 steps:
   - id: intake
     title: Get ready
     prompt: |
-      You are the Captain, and every step is yours; the reviewer seats own none. Load the
-      `council` skill if it isn't loaded: its rules apply at every step.
+      You are the Captain, and every step is yours; the reviewer seats own none.
       1. From your brief, record: the PR link(s) and, for a stack, each layer's base and head; the
-         head SHA; the Builder's participant name; the review bar; and whether the change touches
-         UI.
-      2. Check the Builder's ready note against the skill's first paragraph: open review comments
-         addressed, known fixes in, checks run. If it isn't ready, tell the Builder what's missing
-         and wait.
+         head SHA; the Builder's participant name; the repo's review bar (`REVIEWING.md`, or the
+         review rules in its `AGENTS.md`); and whether the change touches UI.
+      2. Check the Builder's ready note before starting round 1: outstanding PR review comments
+         addressed, known issues fixed, and relevant checks run and pushed. Don't defer known fixes
+         until reviews return (unless the implementation is being discarded to explore new ideas).
+         If anything is missing, tell the Builder what's needed and wait.
       3. Sync your checkout to the head SHA (`git fetch origin`, `git checkout --detach <sha>`).
-      4. Give each seat a finding prefix and keep it for every round: `C` for claude-reviewer,
-         `G` for gpt-reviewer, `N` for gemini-reviewer.
+      4. Assign each seat a finding prefix and keep it for every round: `C` for `claude-reviewer`,
+         `G` for `gpt-reviewer`, `N` for `gemini-reviewer`, `A` for `astra-reviewer` (beta).
   - id: review
     title: Run a round
     prompt: |
-      Wake the seats the skill's round rules name (round 1: all three). Send each one its round
-      brief with `j5_send_message` (`expect_reply: true`), all at once. The brief has what the
-      skill asks for, plus:
-      - the round number, the PR link(s), and the seat's finding prefix;
-      - the range: round 1 is the whole change (merge base to head, per layer for a stack);
-        later rounds are the fix diff only, `<previous head>..<new head>`;
-      - when the change touches UI, the skill's UI review rule and the PR's before/after
-        screenshots. Download them and attach them with `t3_attachment_prepare_upload`, so every
-        seat can see them;
-      - a request for one reply.
+      Decide which seats to wake this round:
+      - **Round 1:** all active seats (up to four).
+      - **Round 2 and later:** wake only seats with something to check — a finding of theirs the
+        fixes addressed, or one you ruled on after a dispute. A seat with nothing open has passed;
+        don't wake it again. After a round whose only kept fixes were non-blocking, those fixes
+        still get checked by the seats that raised them, and nothing else is re-reviewed.
+      - **Post-clean push** (other than a conflict-free rebase): wake all active seats to review
+        the new diff only.
 
-      Don't change your checkout until every woken seat has replied. Triage each reply as it
-      arrives, and move on once all of this round's replies are in. If a seat's run fails, retry
-      it once, then follow the skill's rule for a delegate that fails partway, telling your Eng
-      Lead where it says to stop.
+      Send each woken seat its round brief with `j5_send_message` (`expect_reply: true`), all at
+      once. Include:
+      - the round number, the PR link(s), the seat's finding prefix, and a request for one reply
+        with a score out of 10 (scores are recorded; they don't decide when to stop);
+      - the repo's review bar (`REVIEWING.md`, or the review rules in its `AGENTS.md`) and any
+        context the Builder already accepted;
+      - the range: round 1 is the whole change (merge base to head, per layer for a stack); later
+        rounds are the fix diff only, `<previous head>..<new head>`. From round 2, also list every
+        earlier finding and what was done with it (fixed, filed, or dropped and why), so seats
+        check only the fix diff and earlier resolutions instead of re-raising dropped items or
+        hunting for new edge cases elsewhere;
+      - when the change touches UI, attach the PR's before/after screenshots (full screen, plus a
+        crop when the change is small) with `t3_attachment_prepare_upload` so every seat can see
+        them without network access, and include this **UI review rule**:
+        > Judge each "after" screen as a whole against the design standards and the matching
+        > "before" screen; checking that the change matches the code is not enough.
+        > 1. A visual defect on a screen the change touches blocks (misalignment, clipping,
+        >    overlap, awkward wrapping, inconsistent spacing or type, low contrast in any theme).
+        >    Fix it when the change caused or worsened it, or when the fix is small and in a file
+        >    the change already touches; file the rest.
+        > 2. A departure from a decision or mockup the user already made blocks. The fix restores
+        >    the decision; it never invents a new design.
+        > 3. "It would look better if..." never blocks and is never built; list it as a design
+        >    question for the user.
+
+      Don't change your checkout until every woken seat has replied. Don't wait idle: as each reply
+      arrives, verify its findings against the code and draft your triage decisions while the
+      others finish, but don't send the fix brief until the whole round is triaged.
+
+      If a seat's run fails partway through, retry it once. If Claude Opus or GPT 6.1 Sol still
+      fails, stop and tell your Eng Lead. If Gemini Neon or the beta GPT 6.3 Astra seat still
+      fails, continue without it, note that under the `## Council review` table, and route any open
+      fix check that belonged to that seat to another active seat.
   - id: triage
     title: Triage the round
     prompt: |
-      Triage every finding by the skill's rules. You are the one who decides; escalate only as
-      your instructions say, and triage the rest while you wait.
-      File follow-ups now, in repos the user owns, and note the numbers.
-      Then update the `## Council review` section of the PR description in the skill's format.
-      Read the description first and replace only that section. For a stack, each layer's
-      description records the rounds that covered it.
+      Your main job is **skeptical editorial judgment** — deciding which fixes are genuinely worth
+      doing and preventing churn and scope creep. Reviewers look closely and will over-flag; never
+      forward comments uncritically. You decide triage yourself; escalate to your Eng Lead only for
+      a genuine UX or scope call, and finish triaging the rest while you wait.
+
+      **1. Verify every finding against the code first.**
+      Read the relevant code before accepting any claim. Drop anything based on a misread, missing
+      context, or a speculative "what if" without a concrete failure path.
+
+      **2. Decide each finding: Fix (blocking), Fix (non-blocking), File, or Drop.**
+      Apply the repo's review bar (`REVIEWING.md`, or review rules in `AGENTS.md`) wherever it sets
+      specific rules, and apply these criteria by default:
+      - **Fix (blocking):** Has a concrete, realistic scenario that plausibly breaks normal use or
+        user data, breaks documented behavior or the issue's acceptance criteria, violates a stated
+        safety/security rule, or introduces/worsens a visual or accessibility defect on a touched
+        screen (UI rules 1-2). Pre-existing visual defects outside files the change already touches
+        are filed instead of fixed and don't count as open blockers.
+      - **Fix (non-blocking — only when clearly worth it):** A real bug or clear maintainability
+        defect whose fix is small, stays inside files already touched, and doesn't expand scope or
+        add risk.
+      - **File a follow-up:** A real issue that is pre-existing outside touched files, large or
+        scope-expanding, or has unsettled design questions. File follow-ups now in repos the user
+        owns and note their issue numbers.
+      - **Drop (with a one-line reason):** Pedantry, stylistic preferences ("could be cleaner"),
+        theoretical edge cases requiring unlikely conditions that fail visibly and can be repaired,
+        defensive guards/retries/hardening beyond the repo's threat model, tests that wouldn't
+        catch a real regression, and "it would look better if..." polish (list genuine UX questions
+        for the user rather than fixing them).
+      - **Round 2+ bar:** Only regressions introduced by the fix diff or unresolved earlier
+        findings count. Drop anything hunting for new edge cases elsewhere or re-litigating an
+        already-dropped finding.
+
+      **3. Scrutinize the beta reviewer (`astra-reviewer`, GPT 6.3 Astra) extra closely.**
+      Evaluate every `A` finding with heightened skepticism, watching closely for pedantry, false
+      positives, speculative edge cases, and over-hardening. Verified findings that meet the bar
+      above count like any other seat's (a verified blocking `A` finding blocks the PR and gets
+      fixed; Astra checks the fix next round). Track how Astra performs relative to GPT 6.1 Sol
+      (`gpt-reviewer`) and the other seats:
+      - counts per seat: raised -> kept (blocking / non-blocking) / filed / dropped (note pedantic
+        or false-positive drops);
+      - unique real catches: valid findings Astra caught that Sol 6.1 missed, and valid findings
+        Sol 6.1 caught that Astra missed;
+      - noise and pedantry directly compared to Sol 6.1;
+      - a 1-2 sentence verdict on Astra vs. Sol 6.1 for this PR.
+
+      **4. Update the PR description's `## Council review` section.**
+      Read the current description first and replace only that section, placed before the model and
+      harness line at the end. Never post a PR comment for this. For a stack, each layer's
+      description records the rounds that covered it. Format:
+
+      ```markdown
+      ## Council review
+
+      Rounds: 2
+
+      | Delegate | Round 1 | Round 2 |
+      | --- | --- | --- |
+      | Claude Opus | 7/10 | — |
+      | GPT 6.1 Sol | 8/10 | 10/10 |
+      | Gemini Neon | 7/10 | 9/10 |
+      | GPT 6.3 Astra (beta) | 7/10 | 9/10 |
+      ```
+
+      Use `no score` if a seat gave none (never invent one) and `—` if a seat wasn't asked that
+      round because it had nothing open (explain under the table, along with any unavailable or
+      failed optional seat). Under the table:
+      - list filed follow-ups (with issue numbers) and dropped findings (each with a one-line
+        reason);
+      - include a `### Beta reviewer: GPT 6.3 Astra vs GPT 6.1 Sol` subsection with the per-seat
+        triage breakdown, unique catches each way, noise/pedantry comparison, and verdict.
   - id: fix
     title: Send the fix brief
     prompt: |
-      If triage kept no fixes, no blocking finding is open, and every earlier fix has been
-      checked, move to the next step.
+      A fixed blocker stays open until the seat that raised it (or another active seat, if an
+      optional seat failed) confirms the fix. If triage kept no fixes, no blocking finding is open,
+      and every earlier kept fix (including non-blocking ones) has been checked, move to `clean`.
 
-      Otherwise send the Builder one consolidated fix brief for the round. For each kept finding
-      give its id, blocking or not, `file:line`, what is wrong, and the fix you expect. List the
-      filed and dropped findings in a line each, so the Builder doesn't fix them. Ask for one
-      reply with the new head SHA and what was done for each.
+      Otherwise send the Builder one consolidated fix brief for the round. For each kept finding,
+      give its id, blocking or non-blocking, `file:line`, what is wrong, and the fix you expect.
+      List the filed and dropped findings in a line each, so the Builder doesn't fix them. Ask for
+      one reply with the new head SHA and what was done for each finding.
 
       If the Builder disputes a finding, rule on it from the evidence. If the Builder still
       disagrees, take it to your Eng Lead and wait for that call before the next round.
@@ -66,7 +159,8 @@ steps:
     title: Report clean and hold until merge
     prompt: |
       The council is clean: no blocking finding is open, and every kept fix has been checked.
-      1. Make sure the `## Council review` section is final.
+      1. Make sure the PR's `## Council review` section (including the final `### Beta reviewer:
+         GPT 6.3 Astra vs GPT 6.1 Sol` assessment) is up to date.
       2. Tell the Builder and your Eng Lead the council is clean at `<head SHA>`.
       3. Wait for the merge, and don't wake the seats. The Builder tells you about every push
          after your clean report. For anything but a rebase without conflicts, sync your checkout
@@ -77,8 +171,12 @@ steps:
     prompt: |
       When the Builder reports the merge:
       1. Complete the playbook with `j5_playbook_complete`.
-      2. Send your Eng Lead the final table, the filed follow-ups with their numbers, and the
-         dropped findings with their reasons.
+      2. Send your Eng Lead:
+         - the final `## Council review` table;
+         - the filed follow-ups with their issue numbers;
+         - the dropped findings with their reasons;
+         - the `Beta reviewer: GPT 6.3 Astra vs GPT 6.1 Sol` evaluation (triage counts, unique
+           catches each way, pedantry/noise comparison, and recommendation signal for this PR).
       3. Archive the Review Crew with `j5_archive_crew`, then stop. Retiring it on merge is already
          agreed. If the archive asks for confirmation, tell your Eng Lead what it listed and don't
          retry without an answer. Your Eng Lead retires you.
