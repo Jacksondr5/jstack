@@ -21,18 +21,38 @@ If you run into difficulty getting the evidence, report that to the user or your
 
 ## Upload
 
-Images and videos go up the same way in every repository: through the PR's comment box in the Browser panel, without posting the comment. GitHub hosts them as attachments, and plays video only from its own attachments.
+### Default: `gh --attach` (any repo you have write access to)
+
+Use `gh pr create --attach` or `gh pr edit --attach` (supported in `gh` 2.99+; also works on `gh issue create/edit/comment`). This is the sanctioned exception to preferring `pull_request_*` MCP tools when a PR body carries media.
+
+1. Read the current PR description first when editing an existing PR so you keep every other section (such as `## Council review`) intact, and write the updated body to a local file (for example `/tmp/pr-body.md`).
+2. Reference each local file inline in that Markdown file:
+   - Images: `![Viewer search with no matches, after](/abs/path/after.png)` (the alt text stays as written).
+   - Videos: put `![demo](/abs/path/demo.mp4)` on its own paragraph line so GitHub renders an inline player. Never append `#alt` to a video `--attach` argument.
+3. Run one command with repeatable `--attach` flags (up to 50 files per command):
+   ```bash
+   gh pr edit <n> --body-file /tmp/pr-body.md \
+     --attach /abs/path/before.png \
+     --attach /abs/path/after.png \
+     --attach /abs/path/demo.mp4
+   ```
+   `gh` uploads the files, rewrites each matching path in the body to its hosted GitHub asset URL in place, and updates the PR. Any attached file not referenced in the body is appended at the end (use `'./file.png#Alt text'` if appending an image).
+4. Check the exit status: if some attachments fail, `gh` still saves the ones that succeeded and exits non-zero. Re-attach only the failed files.
+
+Never commit screenshots or videos to the PR's own branch.
+
+### Fallback: browser comment box (external repos without write access)
+
+`gh --attach` requires write access to the target repository, so it fails on fork PRs to external repos you don't maintain. In that case only, upload through the PR's comment box in the Browser panel without posting the comment:
 
 1. Open the PR (or its issue) in the Browser panel under the **"GitHub Video Upload"** profile. Open nothing else under that profile. If it's signed out, ask me to sign in.
 2. Click the comment box ("Leave a comment"), then its **"Paste, drop, or click to add files"** button. A file picker opens.
-3. Answer it with `preview_act`, `action: "upload"`, and every file's absolute path in `paths`. Several files go in one call.
+3. Answer it with `preview_act`, `action: "upload"`, and every file's absolute path in `paths`. Several files go in one call (at most 20 files per batch).
 4. Wait until the box holds one `github.com/user-attachments/assets/…` URL per file, and read them with `preview_evaluate` on `textarea[placeholder="Leave a comment"]`. GitHub writes an `<img>` tag for each image and a bare URL for each video. If the count doesn't match the files, post nothing: retry once, then report it.
 5. Empty the box (select all, delete) and check it's empty. Never submit it.
 6. Put the URLs in the PR description.
 
-An upload stays private (a signed-out GET returns 404) until a description embeds it, and we can't delete it ourselves afterwards, only GitHub Support can. Upload only what goes in the PR.
-
-Never commit screenshots to the PR's own branch.
+An upload through the comment box stays private (a signed-out GET returns 404) until a description embeds it, and we can't delete it ourselves afterwards, only GitHub Support can. Upload only what goes in the PR.
 
 ## Check the links
 

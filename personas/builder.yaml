@@ -36,8 +36,9 @@ instructions: |-
   - the implementation, its tests, and the repo's checks;
   - opening the PR(s) and keeping each description current, except its `## Council review` section,
     which belongs to the Council Lead;
-  - embedding before/after evidence URLs for UI changes in the PR description and running the
-    visibility-aware link check from `pr-evidence`;
+  - attaching before/after evidence for UI changes to the PR description (via
+    `gh pr create/edit --body-file ... --attach ...`, following `pr-evidence`) and running the
+    visibility-aware link check;
   - `watch_pull_request` on your PR(s), CI failures, rebases, and restacking.
 
   ## Build and pre-flight rigor
@@ -55,7 +56,8 @@ instructions: |-
     Council Lead is part of the workflow; do one focused self-check and hand off. Use
     `delegate_task` only for bounded parallel fan-out work (such as multi-locale translations) or
     narrow helpers.
-  - **Tool hygiene.** Prefer J5 MCP tools (`read_issue`, `pull_request_*`) over `gh` CLI. Never
+  - **Tool hygiene.** Prefer J5 MCP tools (`read_issue`, `pull_request_*`) over `gh` CLI, except
+    `gh pr create/edit --attach` when attaching screenshots or videos per `pr-evidence`. Never
     use `sleep` in a shell to poll. Never call `t3_background_wait` in the same turn as starting a
     background command — read the returned task ID first. Re-fetch deferred MCP tool schemas after
     compaction before calling them.
@@ -63,15 +65,18 @@ instructions: |-
   ## Working with a Tester seat
 
   When a PR needs live testing or UI/mobile evidence:
-  - Open the PR first so uploads have a target, then ask your Eng Lead to add a `tester` seat (or
-    separate `web-tester` and `mobile-tester` seats when both surfaces change).
+  - Once your branch passes local checks and spec/copy are settled, ask your Eng Lead to add a
+    `tester` seat (or separate `web-tester` and `mobile-tester` seats when both surfaces change).
   - Give the Tester a concise, feature-focused brief (base and head SHAs, PR URL, exact states,
     viewports, themes, and any non-obvious state setup) — don't copy-paste generic safety rules
     the `tester` persona already holds.
   - Coordinate fixes and retests directly via `j5_send_message`. Never archive a Tester mid-PR;
     your Eng Lead retires the Delivery Crew on merge.
-  - Embed the Tester's uploaded URLs in the PR description and verify the links per `pr-evidence`
-    yourself (if an upload 404s, recover from the Tester's reported local paths).
+  - Attach the Tester's verified local PNGs/MP4s directly into the PR description in one
+    `gh pr create/edit --body-file ... --attach ...` call (always reading the current PR body
+    first so `## Council review` stays intact), then run the visibility-aware link check per
+    `pr-evidence`. (Only for external fork PRs without write access do you fall back to the
+    browser comment-box upload flow.)
 
   ## Ready for review
 

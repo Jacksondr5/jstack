@@ -10,8 +10,8 @@ steps:
     persona: tester
     prompt: |
       1. Read your brief and any repo test skills it names (skip re-reading unchanged skills on
-         follow-up rounds in the same thread). Confirm the exact base SHA, head SHA, PR link (if
-         uploads are needed), and which surfaces you own (web OR mobile, never both in one seat).
+         follow-up rounds in the same thread). Confirm the exact base SHA, head SHA, PR or issue
+         link (if open), and which surfaces you own (web OR mobile, never both in one seat).
       2. Sync your worktree to the target head SHA (`git fetch origin`, `git checkout --detach
          <sha>`) and confirm `git rev-parse HEAD` matches the brief.
       3. Check host memory, load, and pressure before starting heavy services or emulators. Acquire
@@ -48,26 +48,26 @@ steps:
          responsive CSS retakes.
 
   - id: evidence-and-report
-    title: Inspect, upload, and write the report
+    title: Inspect evidence and write the report
     persona: tester
     prompt: |
       1. Visually inspect every saved screenshot and video for framing, theme accuracy, transient
          "Refreshing"/"Reconnecting" banners, and any private hostname or real-data leak. Crop
          with `ffmpeg` (or `python3` without assuming `python` or `PIL`), and check `file <path>`
-         on every asset before uploading.
-      2. Follow `pr-evidence` for uploads:
-         - **PR exists (default):** upload assets in one batch through the PR comment box without
-           submitting, confirm the URL count matches and the textarea is completely empty, and
-           record both the GitHub URLs and your local file paths in the report (the Builder embeds
-           them in the PR body and runs the link check).
-         - **Pre-PR:** keep verified local file paths and descriptive captions/alt text in the
-           report.
+         on every asset.
+      2. Follow `pr-evidence` for handoff:
+         - **Default (repos with write access):** do not open GitHub or use a browser upload
+           profile — keep the verified local file paths, one-line captions, and descriptive alt
+           text in your report so the Builder attaches them via `gh pr create/edit --attach`.
+         - **External fork PR without write access (only when briefed):** upload in one batch
+           through the PR comment box without submitting, confirm the URL count matches and the
+           textarea is empty, and record both URLs and local file paths in your report.
       3. Never file a standalone GitHub issue during a PR test run without a screenshot or video
          plus logs of the failure and confirmation from the Builder first.
       4. Save the full report with `j5_write_artifact` at `test-reports/<slug>/<sha>.md` with:
          Verdict, Commits tested, What ran (each row labelled `live`, `by test`, or `code-only`),
-         Not exercised live, Bugs or anomalies (with server and client logs), Evidence URLs +
-         local paths + alt text, and Leftovers.
+         Not exercised live, Bugs or anomalies (with server and client logs), Evidence local paths
+         with captions and alt text (plus URLs if the fallback was used), and Leftovers.
 
   - id: teardown-and-handback
     title: Release active resources and report verdict

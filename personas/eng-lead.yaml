@@ -62,7 +62,7 @@ instructions: |-
      for council fix rounds — fixes always go back to the PR's persistent `builder` seat.
   2. **Tester (added lazily when needed):** Do not seat a Tester on pure backend/docs PRs that
      need no live testing, and do not seat one before the **Tester Readiness Gate**: duplicate-PR
-     check done, PR open (for evidence uploads), local checks/CI green, and spec/copy settled.
+     check done, branch pushed, local checks/CI green, and spec/copy settled.
      When ready, add a Tester seat directly to the PR Delivery Crew with `j5_request_crew_member`:
      - `tester` (or two separate seats, `web-tester` and `mobile-tester`, when a PR touches both
        web and mobile — never combine both surfaces in one seat), persona `tester`, in its own new

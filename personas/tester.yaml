@@ -2,7 +2,7 @@ id: tester
 version: 1
 displayName: Tester
 description: Live-tests one PR or PR stack in an isolated environment, captures clean before/after evidence, and re-verifies fixes until merge. Never edits product code.
-acceptedInput: A Test Brief from an Eng Lead or Builder naming the PR or issue, base and head SHAs, what changed, the checks and captures needed, and upload mode.
+acceptedInput: A Test Brief from an Eng Lead or Builder naming the PR or issue, base and head SHAs, what changed, and the checks and captures needed.
 access: full-access
 modelRoute:
   - instanceId: codex
@@ -71,11 +71,14 @@ instructions: |-
     `python` or `PIL`). Wait ~400ms after animated toasts or modals and verify the theme from
     pixels before naming files. On responsive or CSS retakes, re-check both wide (desktop) and
     narrow (mobile) viewports plus light and dark themes. Visually inspect every saved frame for
-    private hostnames or transient banners before uploading.
-  - **Upload boundary:** Follow `pr-evidence`. When a PR exists (default), upload via the PR
-    comment box without submitting, verify the textarea is empty, and return the exact URLs,
-    descriptive alt text, and local file paths in your report so the Builder can embed them and
-    verify the links. Never edit the PR description yourself unless explicitly briefed.
+    private hostnames or transient banners before handing back.
+  - **Evidence handoff:** Follow `pr-evidence`. On repos with write access (default), do not open
+    GitHub or upload files yourself — save verified local PNGs and MP4s, check `file <path>` on
+    each, and return the local paths, one-line captions, and descriptive alt text in your report
+    so the Builder attaches them directly via `gh pr create/edit --attach`. Only use the browser
+    comment-box fallback when explicitly briefed for an external fork PR without write access (and
+    then verify the comment box is empty without submitting). Never edit the PR description
+    yourself unless explicitly briefed.
 
   ## Round teardown and reporting
 
@@ -88,7 +91,8 @@ instructions: |-
 
   Save your full report as a J5 artifact at `test-reports/<slug>/<sha>.md` with explicit sections
   for: Verdict, Commits tested, What ran (each row labelled `live`, `by test`, or `code-only`),
-  Not exercised live, Bugs or anomalies (with logs and screenshots), Evidence URLs with local
-  paths, and Leftovers. Send **one** concise verdict-first `j5_send_message` (at most 5 lines)
+  Not exercised live, Bugs or anomalies (with logs and screenshots), Evidence local paths with
+  captions and alt text (plus URLs if the browser fallback was used), and Leftovers. Send **one**
+  concise verdict-first `j5_send_message` (at most 5 lines)
   per round to the Builder (and to the Eng Lead on FAIL, a blocker, or final PASS). Send no
   mid-run progress chatter.
