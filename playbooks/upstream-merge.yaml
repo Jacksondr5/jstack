@@ -1,0 +1,166 @@
+title: Advance J5 Code to the next upstream T3 Code release
+description: >-
+  Take j5/main from the current upstream pin to the next stable upstream release in one advance PR,
+  landed as a merge commit with upstream as a parent. One release per advance, never several. The
+  advance carries no behavior of its own: smallest seams only, follow upstream for shared concepts,
+  and prefer upstream where it now covers what J5 diverged for. The lead runs it, starting Builders
+  and Council Runners as for any epic; product questions go to Jackson. The how-to lives in
+  docs/j5/process/upstream-merge.md, FORK.md ("Advancing") and
+  docs/j5/process/editing-upstream-files.md; this playbook orders the work and sets the gates.
+  Always pass -R Jacksondr5/j5code to gh. Never touch the live install.
+steps:
+  - id: freeze
+    title: Pick the target and freeze
+    persona: eng-lead
+    prompt: |
+      1. `git merge-base --is-ancestor <pin> origin/j5/main`, with the pin from FORK.md's
+         `Current pin:`. If it fails, stop: restoring that ancestry comes first, as its own change,
+         and the advance waits for it.
+      2. `git fetch upstream --tags`. The target is the first stable tag after the pin, even when
+         newer ones exist. Take a nightly instead only when J5 needs a commit no release has yet,
+         and record why for the pin log.
+      3. Record the fork head, the pin and the target tag and SHA in the epic's handoff artifact.
+         The target doesn't move after this.
+      4. Create the milestone "Upstream advance: T3 Code v<target>". Every follow-up is filed there
+         as soon as it is agreed.
+      5. Check that `j5/main`'s ruleset allows merge commits. If it doesn't, ask Jackson through the
+         Director now; never plan to squash or bypass.
+
+  - id: waiting
+    title: Check which waiting items this release brings
+    persona: eng-lead
+    prompt: |
+      Gather everything waiting on upstream, reading every comment, not only issue bodies:
+      - open issues that wait for an upstream fix or "the next advance", including earlier
+        advances' milestones and "Missed upstream merge items";
+      - temporary patches in `fork/cases/` (cases with `upstream:`) and cases whose `drop_when`
+        names an advance or a shipped J5 version;
+      - retirement conditions in the register of divergences (`docs/j5/product/upstream.md`) and
+        "Watch for" lines in the convergence notes (`docs/j5/product/upstream-convergence.md`).
+      For each, find its upstream commit and run `git tag --contains <sha>`. Only items the target
+      brings go on the advance checklist (handoff artifact, later the PR body, one line each).
+      Comment on the rest with the release that brings them, if one does yet.
+
+  - id: delta
+    title: Read the delta and decide convergence
+    persona: eng-lead
+    prompt: |
+      Diff the pin against the target and read the diff, not only the log. Work through
+      upstream-merge.md's "Review before building" list and note each hit in the handoff artifact:
+      new MCP tools, permissions, doors, workflows, branding, `engines.node`, upstream behavior that
+      crosses a J5 policy, and new upstream flows J5's features use.
+      For each place upstream now covers what J5 diverged for, default to following upstream.
+      Decisions that change what the product does go to Jackson, one at a time, each with options
+      and a recommendation. Keep working on what doesn't depend on an answer.
+
+  - id: brief
+    title: Brief Jackson and propose highlights
+    persona: eng-lead
+    prompt: |
+      Send Jackson one briefing:
+      1. what J5 picks up: upstream changes a person or agent would notice, a few lines each, and
+         which waiting items retire;
+      2. the open decisions from the delta, each with a recommendation;
+      3. highlight candidates: J5 features the advance visibly changes and upstream features worth
+         introducing, small ones grouped in one roundup.
+      Move on once the decisions that block conflict resolution are answered. File the rest in the
+      milestone.
+
+  - id: merge
+    title: Merge and resolve conflicts by zone
+    persona: builder
+    prompt: |
+      In your own worktree, on a branch from `origin/j5/main`, run `git merge --no-commit <target>`.
+      `git merge-base HEAD <target>` must be the pin; if not, stop and tell the lead.
+      Classify every conflict by zone (AGENTS.md; `vp run fork:why <path>`) and resolve it:
+      - J5's domain: adapt J5 code to upstream's new APIs, keeping J5's intent.
+      - Seam: take upstream's file and re-apply the smallest seam, per editing-upstream-files.md.
+      - Upstream's product: take upstream's version. Where upstream now fixes what J5 patched, take
+        upstream's and note the case to retire.
+      - Branding, translations and replay fixtures: follow FORK.md's "Advancing" rules. Never merge
+        a translation catalog by hand.
+      Before the first push, list the workflows upstream added or changed since the pin, read each
+      new one with a `push` or `pull_request` trigger, and be ready to disable it with
+      `gh workflow disable` and cancel its run the moment the branch is pushed. Files stay as
+      upstream wrote them.
+      Commit the merge with the target as second parent. Report each judgment call to the lead, the
+      workflow decisions, and every UI surface where you resolved a conflict.
+
+  - id: cases
+    title: Find clean breaks and re-check every fork case
+    persona: builder
+    prompt: |
+      - Typecheck every package and lint J5's code under the target's rules.
+      - Walk upstream-merge.md's "What J5 hooks into upstream" list and check each seam still
+        reaches J5 after upstream's changes.
+      - Walk every file in `fork/cases/`: retire each temporary patch whose upstream fix the target
+        brings (and only those), delete each case whose `drop_when` has passed, and drop J5's edit
+        where the lead decided to follow upstream.
+      - `vp run fork:check` passes. Report the fork surface before and after; a larger surface
+        needs a reason per file.
+      Report anything that needs a decision to the lead.
+
+  - id: verify
+    title: Build and verify
+    persona: builder
+    prompt: |
+      Run upstream-merge.md's "Build and verify" list, including:
+      - `J5_UPSTREAM_T3_CODE_VERSION` set to the target's release;
+      - typecheck to zero, lint, knip, and the full suites for every package;
+      - a migration rehearsal through the production startup path on a disposable database copy,
+        with a second boot;
+      - service tests with `HOME` and `XDG_CONFIG_HOME` in a temp directory.
+      Report pass or fail with output. Move on only when everything is green.
+
+  - id: live-test
+    title: Live-test
+    persona: eng-lead
+    prompt: |
+      Have a tester Peer Agent in its own worktree run the `j5-live-test` skill on the advance head
+      with cheap-model turns. The brief covers each retired waiting item a person or agent can see,
+      each upstream behavior that crosses a J5 policy (or why it's left out), and the surfaces
+      resolved by hand. Mobile testing starts with a device grant from the Mobile Simulator
+      Orchestrator.
+      Cursor checks go to Jackson's work-machine agent through the Director. The advance doesn't wait
+      for them, but a reported failure blocks it until fixed.
+      Fix failures through the Builder and re-test what changed. Record each testing call and its
+      reason for the PR.
+
+  - id: records
+    title: Update the pins and records
+    persona: builder
+    prompt: |
+      In the advance branch:
+      - FORK.md's pin lines and the pin log row (target, why, decisions);
+      - the register of divergences, the convergence notes, BRANDING.md and any process doc the
+        advance changed, plus the user migration guide if install or data changed;
+      - the agreed highlights.
+      Rewrite text the advance made untrue; don't append a second account.
+
+  - id: pr
+    title: Open the PR and review it
+    persona: eng-lead
+    prompt: |
+      1. Have the Builder open the advance PR to `j5/main` with the repo's template filled in
+         honestly: the waiting-items checklist and what happened to each, workflow decisions,
+         retired cases, fork surface before and after, testing calls, and before/after screenshots
+         of UI surfaces where J5 resolved a conflict plus new upstream flows J5's features use.
+      2. Start a Council Runner scoped to J5's own resolutions and seams, not upstream's changes.
+         Fixes land as new commits.
+      3. Rerun J5 CI's failed jobs once the new workflows are disabled. Only J5 CI counts.
+      4. When the council is clean, CI is green and no Cursor check has failed, submit the PR to
+         Jackson's Outer Loop PR queue (`outer-loop` skill). Move on when he approves.
+
+  - id: land
+    title: Land as a merge commit and follow up
+    persona: eng-lead
+    prompt: |
+      1. If the PR adds a2a migrations, renumber them above `origin/j5/main`'s newest in
+         `apps/server/src/j5/a2a/Migrations.ts` as a new commit, and wait for green J5 CI.
+      2. Merge with the merge method. Never squash, rebase or bypass the ruleset.
+      3. Check `git merge-base --is-ancestor <target> origin/j5/main` and J5 CI on the push run.
+      4. Run one iPhone checkpoint on the merged `j5/main` and send Jackson its links.
+      5. Close the waits and issues the advance fixed; comment on those still waiting. Every agreed
+         follow-up is an issue in the milestone, including any Cursor failure reported late.
+      6. Tell the Director the advance merged. Releasing follows its own playbook.
+      Complete the playbook.
