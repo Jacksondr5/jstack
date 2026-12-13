@@ -1,0 +1,90 @@
+title: Live-test a PR or PR stack
+description: >-
+  Reusable four-step live testing procedure for a Tester running in an isolated worktree (typically
+  as a warm seat in a PR Delivery Crew). Enforces preflight isolation and cache checks,
+  ground-truth end-to-end verification, clean before/after evidence capture, and full active
+  resource teardown between rounds.
+steps:
+  - id: preflight
+    title: Preflight, isolation, and readiness
+    persona: tester
+    prompt: |
+      1. Read your brief and any repo test skills it names (skip re-reading unchanged skills on
+         follow-up rounds in the same thread). Confirm the exact base SHA, head SHA, PR link (if
+         uploads are needed), and which surfaces you own (web OR mobile, never both in one seat).
+      2. Sync your worktree to the target head SHA (`git fetch origin`, `git checkout --detach
+         <sha>`) and confirm `git rev-parse HEAD` matches the brief.
+      3. Check host memory, load, and pressure before starting heavy services or emulators. Acquire
+         any shared heavy-job lock only around bounded commands with timeouts — never across an
+         idle shell or thinking turn.
+      4. For mobile testing: compute the native fingerprint using the repo's canonical command
+         first and confirm a cached build exists before requesting a device lease. Never start an
+         unapproved local native build on a cache miss; escalate to the Eng Lead instead.
+      5. Confirm isolated test state (never the user's live install or real data) and wipe or
+         isolate disposable profiles so no private hostnames or stale connections can contaminate
+         captures.
+
+  - id: verify-and-capture
+    title: Verify end-to-end and capture evidence
+    persona: tester
+    prompt: |
+      1. Boot the isolated test rig (and base server or in-place upgrade path when before/after
+         parity depends on identical generated IDs). On React Native or Expo branch switches,
+         always restart Metro with `--clear` and confirm a visible change before capturing.
+      2. Exercise the real end-to-end flows, negative/refusal cases, reload/Back behavior, and any
+         restart or upgrade paths the brief names. Verify ground truth in persisted DB rows,
+         server/client logs, HTTP responses, or clipboard paste-back rather than trusting prose
+         or surface DOM alone.
+      3. In the Browser panel, take a fresh `preview_snapshot` and target `aria-ref=<ref>` instead
+         of guessing selectors. On devices, wait on visible text (not internal layout labels) and
+         re-snapshot on timeouts before treating them as device failures.
+      4. If observed "before" behavior contradicts the brief, or a failure looks pre-existing,
+         verify on base and check with the Builder before blaming the PR. Never bypass TLS/auth or
+         fake a pass; stop honestly on environment blockers.
+      5. For UI changes, capture full-screen before/after pairs (same data, viewport, and theme)
+         plus detail crops when the change is small. Wait ~400ms after animated toasts/modals,
+         verify the rendered theme from DOM/pixels after theme switches, and check both wide
+         (desktop) and narrow (mobile) viewports plus light and dark themes — including on
+         responsive CSS retakes.
+
+  - id: evidence-and-report
+    title: Inspect, upload, and write the report
+    persona: tester
+    prompt: |
+      1. Visually inspect every saved screenshot and video for framing, theme accuracy, transient
+         "Refreshing"/"Reconnecting" banners, and any private hostname or real-data leak. Crop
+         with `ffmpeg` (or `python3` without assuming `python` or `PIL`), and check `file <path>`
+         on every asset before uploading.
+      2. Follow `pr-evidence` for uploads:
+         - **PR exists (default):** upload assets in one batch through the PR comment box without
+           submitting, confirm the URL count matches and the textarea is completely empty, and
+           record both the GitHub URLs and your local file paths in the report (the Builder embeds
+           them in the PR body and runs the link check).
+         - **Pre-PR:** keep verified local file paths and descriptive captions/alt text in the
+           report.
+      3. Never file a standalone GitHub issue during a PR test run without a screenshot or video
+         plus logs of the failure and confirmation from the Builder first.
+      4. Save the full report with `j5_write_artifact` at `test-reports/<slug>/<sha>.md` with:
+         Verdict, Commits tested, What ran (each row labelled `live`, `by test`, or `code-only`),
+         Not exercised live, Bugs or anomalies (with server and client logs), Evidence URLs +
+         local paths + alt text, and Leftovers.
+
+  - id: teardown-and-handback
+    title: Release active resources and report verdict
+    persona: tester
+    prompt: |
+      1. Release every active resource even if you remain seated in a Crew for follow-up rounds:
+         stop test servers, Metro, and recordings; close every Browser panel tab you opened;
+         remove only the disposable test connections you created and restore modified device
+         settings; call `device_close` with `shutdown: true` and verify `open: []` via
+         `device_list`; confirm test ports are closed; release shared locks and send any required
+         lease-release report.
+      2. Leave passive disk caches (worktree, installed dependencies, stopped test home) intact
+         while the Crew is active so follow-up retests or recaptures stay fast. Never run `rm -f`
+         or `rm -rf` outside your worktree; use repo teardown scripts and list any leftovers in
+         the report.
+      3. Send **one** concise verdict-first `j5_send_message` (at most 5 lines) naming the
+         artifact path, commits tested, and any blockers or coverage gaps to the Builder (and to
+         the Eng Lead on FAIL, a blocker, or final PASS).
+      4. If you are running this playbook standalone (not waiting on further rounds), complete it
+         with `j5_playbook_complete`.

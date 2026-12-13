@@ -1,6 +1,6 @@
 title: Council review of a PR or PR stack
 description: >-
-  Self-contained playbook for a Council Runner running a multi-model review on one PR or PR stack
+  Self-contained playbook for a Council Lead running a multi-model review on one PR or PR stack
   until merge. Captains a Review Crew of persistent reviewer seats (Claude Opus, GPT 6.1 Sol,
   Gemini Neon, plus GPT 6.3 Astra in beta), filters findings with skeptical editorial judgment,
   sends one consolidated fix brief per round, and reports how the beta Astra seat performed
@@ -11,12 +11,15 @@ steps:
     prompt: |
       You are the Captain, and every step is yours; the reviewer seats own none.
       1. From your brief, record: the PR link(s) and, for a stack, each layer's base and head; the
-         head SHA; the Builder's participant name; the repo's review bar (`REVIEWING.md`, or the
-         review rules in its `AGENTS.md`); and whether the change touches UI.
+         full head SHA; the Builder's participant name (and the Tester's, if seated); the repo's
+         review bar (`REVIEWING.md`, or the review rules in its `AGENTS.md`); and whether the
+         change touches UI.
       2. Check the Builder's ready note before starting round 1: outstanding PR review comments
-         addressed, known issues fixed, and relevant checks run and pushed. Don't defer known fixes
-         until reviews return (unless the implementation is being discarded to explore new ideas).
-         If anything is missing, tell the Builder what's needed and wait.
+         addressed, known issues fixed, relevant checks run and pushed, PR mergeable (not
+         conflicted), and full-screen before/after screenshots present when UI review is part of
+         round 1. Don't defer known fixes until reviews return (unless the implementation is being
+         discarded to explore new ideas). If anything is missing, tell the Builder what's needed
+         and wait.
       3. Sync your checkout to the head SHA (`git fetch origin`, `git checkout --detach <sha>`).
       4. Assign each seat a finding prefix and keep it for every round: `C` for `claude-reviewer`,
          `G` for `gpt-reviewer`, `N` for `gemini-reviewer`, `A` for `astra-reviewer` (beta).
@@ -148,10 +151,11 @@ steps:
       optional seat failed) confirms the fix. If triage kept no fixes, no blocking finding is open,
       and every earlier kept fix (including non-blocking ones) has been checked, move to `clean`.
 
-      Otherwise send the Builder one consolidated fix brief for the round. For each kept finding,
-      give its id, blocking or non-blocking, `file:line`, what is wrong, and the fix you expect.
-      List the filed and dropped findings in a line each, so the Builder doesn't fix them. Ask for
-      one reply with the new head SHA and what was done for each finding.
+      Otherwise wait for any escalated Eng Lead rulings so the brief is complete (avoid post-hoc
+      addenda), then send the Builder one consolidated fix brief for the round. For each kept
+      finding, give its id, blocking or non-blocking, `file:line`, what is wrong, and the fix you
+      expect. List the filed and dropped findings in a line each, so the Builder doesn't fix them.
+      Ask for one reply with the new full head SHA and what was done for each finding.
 
       If the Builder disputes a finding, rule on it from the evidence. If the Builder still
       disagrees, take it to your Eng Lead and wait for that call before the next round.
@@ -164,11 +168,14 @@ steps:
       The council is clean: no blocking finding is open, and every kept fix has been checked.
       1. Make sure the PR's `## Council review` section (including the final `### Beta reviewer:
          GPT 6.3 Astra vs GPT 6.1 Sol` assessment) is up to date.
-      2. Tell the Builder and your Eng Lead the council is clean at `<head SHA>`.
-      3. Wait for the merge, and don't wake the seats. The Builder tells you about every push
-         after your clean report. For anything but a rebase without conflicts, sync your checkout
-         to the new head, then go back to `review` with `j5_playbook_reselect`. That round covers
-         only the new diff.
+      2. Tell the Builder and your Eng Lead the council is clean at `<head SHA>`. If the PR has a
+         Tester and council fixes changed runtime or UI behavior, note that live re-verification on
+         `<head SHA>` is still needed before merge or human approval.
+      3. Hold until the Builder reports the merge, and don't wake the seats or retire the Review
+         Crew early (including while live testing is still running). The Builder tells you about
+         every push after your clean report. For anything but a rebase without conflicts, sync your
+         checkout to the new head, then go back to `review` with `j5_playbook_reselect`. That round
+         covers only the new diff.
   - id: retire
     title: Retire on merge
     prompt: |

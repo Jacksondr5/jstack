@@ -67,7 +67,7 @@ Everything else still gets its own route ask first. Either way, nothing goes ups
 - **Evidence:** UI changes need before and after captures on matched data, viewport and theme.
   - Images and videos go up as GitHub attachments, as the `pr-evidence` skill describes. `j5/evidence` is protected, so never push captures there.
   - A peer tester on a different model usually captures them.
-- **Review:** before posting non-trivial work, run a council review (using the `council-runner` persona and `council` playbook in J5 Code). Run the "not checked" items you can, instead of listing them.
+- **Review:** before posting non-trivial work, run a council review (using the `council-lead` persona and `council` playbook in J5 Code). Run the "not checked" items you can, instead of listing them.
 - **Draft the text** into a J5 artifact (`j5_write_artifact`, e.g. `giveback/GB-12-pr.md`). Point the ask's `private.draftPointer` at it. The PR body follows upstream's template: Problem, Change, Scope, Verification. Scope links the issue, or says why a small fix needs none. Verification says how the bug was found, how the fix was checked and what was seen, and names what could not be checked. Then the signature, and the harness line.
 
 ## 4. Approve [approving, waiting on Jackson]
