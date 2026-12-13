@@ -4,7 +4,7 @@ description: >-
   landed as a merge commit with upstream as a parent. One release per advance, never several. The
   advance carries no behavior of its own: smallest seams only, follow upstream for shared concepts,
   and prefer upstream where it now covers what J5 diverged for. The lead runs it, starting Builders
-  and Council Runners as for any epic; product questions go to Jackson. The how-to lives in
+  and Council Leads as for any epic; product questions go to Jackson. The how-to lives in
   docs/j5/process/upstream-merge.md, FORK.md ("Advancing") and
   docs/j5/process/editing-upstream-files.md; this playbook orders the work and sets the gates.
   Always pass -R Jacksondr5/j5code to gh. Never touch the live install.
@@ -125,7 +125,7 @@ steps:
     title: Live-test
     persona: eng-lead
     prompt: |
-      Have a tester Peer Agent in its own worktree run the `j5-live-test` skill on the advance head
+      Have a Tester (`tester` persona, in its own worktree) run the `j5-live-test` skill on the advance head
       with cheap-model turns. The brief covers each retired waiting item a person or agent can see,
       each upstream behavior that crosses a J5 policy (or why it's left out), and the surfaces
       resolved by hand. Mobile testing starts with a device grant from the Mobile Simulator
@@ -154,7 +154,7 @@ steps:
          honestly: the waiting-items checklist and what happened to each, workflow decisions,
          retired cases, fork surface before and after, testing calls, and before/after screenshots
          of UI surfaces where J5 resolved a conflict plus new upstream flows J5's features use.
-      2. Start a Council Runner scoped to J5's own resolutions and seams, not upstream's changes.
+      2. Start a Council Lead scoped to J5's own resolutions and seams, not upstream's changes.
          Fixes land as new commits.
       3. Rerun J5 CI's failed jobs once the new workflows are disabled. Only J5 CI counts.
       4. When the council is clean, CI is green and no Cursor check has failed, submit the PR to

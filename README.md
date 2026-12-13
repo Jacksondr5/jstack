@@ -18,27 +18,34 @@ and fall back to the harness's own tools when they are not.
 ## Personas and playbooks
 
 For [J5 Code](https://github.com/Jacksondr5/j5code), [`personas/`](personas)
-holds a chain of agents and [`playbooks/`](playbooks) the council they run on
-each PR:
+holds a chain of agents and [`playbooks/`](playbooks) the workflows they run:
 
 ```text
 Director (standing, one domain)
-└── Eng Lead (one epic; retires when it closes)
-    └── per PR or PR stack (retire on merge)
-        ├── Builder
-        └── Council Runner ── Review Crew: four reviewer seats (three regular + one beta)
+└── Eng Lead (one epic; outlives individual PR Crews)
+    └── per PR or PR stack (multiple concurrent; retire on merge)
+        ├── PR Delivery Crew (captained by Eng Lead): Builder + Tester (added on demand)
+        └── Council Lead ── Review Crew: four reviewer seats (three regular + one beta)
 ```
 
 | Persona | Model | What it does |
 | --- | --- | --- |
 | [`director`](personas/director.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns a domain's outcomes, two levels above the work: the backlog, decisions and asks, a daily health routine. Starts one Eng Lead per epic and retires it when the epic closes. Never builds. |
-| [`eng-lead`](personas/eng-lead.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns one epic. Splits it into PRs or stacks, briefs a Builder and a Council crew for each, settles escalated calls, makes the merge call, and retires finished teams. Never watches PRs or runs councils. |
-| [`builder`](personas/builder.yaml) | Opus 5.5, high, on Claude | Builds one PR or stack: code, CI, rebases, evidence, PR watching. Applies the Council Runner's fix briefs, and merges when the Eng Lead says to. |
-| [`council-runner`](personas/council-runner.yaml) | Opus 5.5, high, on Claude | Runs the self-contained [`council`](playbooks/council.yaml) playbook for one PR or stack: triages each round with skeptical editorial judgment, sends the Builder one fix brief per round, keeps the PR's `## Council review` table, and evaluates the beta Astra seat against GPT 6.1 Sol. |
+| [`eng-lead`](personas/eng-lead.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns one epic. Splits it into PRs or stacks, captains concurrent PR Delivery Crews (`builder`, adding `tester` lazily when needed), starts a Peer `council-lead` per PR, settles escalated calls, makes the merge call, and retires finished teams. Never builds, watches PRs, or runs councils. |
+| [`builder`](personas/builder.yaml) | Opus 5.5, high, on Claude | Builds one PR or stack inside a PR Delivery Crew: code, tests, CI, rebases, PR description, PR watching. Coordinates with a Tester seat when present, applies the Council Lead's fix briefs, and merges when the Eng Lead says to. |
+| [`tester`](personas/tester.yaml) | GPT Sol (`gpt-6.1-sol`), high, on Codex, else Opus 5.5, high, on Claude | Live-tests one PR or stack in an isolated worktree (typically a warm seat in a PR Delivery Crew, one surface per seat): verifies ground truth, captures clean before/after evidence, re-verifies fixes, and releases active resources between rounds. Never edits product code. |
+| [`council-lead`](personas/council-lead.yaml) | Opus 5.5, high, on Claude | Runs the self-contained [`council`](playbooks/council.yaml) playbook for one PR or stack as a Peer Agent outside the Delivery Crew: captains the Review Crew, triages each round with skeptical editorial judgment, sends the Builder one fix brief per round, keeps the PR's `## Council review` table, and evaluates the beta Astra seat against GPT 6.1 Sol. |
 | [`council-reviewer-claude`](personas/council-reviewer-claude.yaml) | Opus 5.5, high, on Claude, read-only | A reviewer seat, kept for every round of one PR or stack. |
 | [`council-reviewer-gpt`](personas/council-reviewer-gpt.yaml) | GPT Sol (`gpt-6.1-sol`), high, on Codex, read-only | The same, on GPT Sol. |
 | [`council-reviewer-gemini`](personas/council-reviewer-gemini.yaml) | Gemini Neon, on Antigravity (high), else Cursor | The same, on Gemini. Full access, because neither harness can enforce read-only; its instructions forbid changes. |
 | [`council-reviewer-astra`](personas/council-reviewer-astra.yaml) | GPT Astra (`gpt-6.3-astra`), high, on Codex, read-only | Beta reviewer seat, kept for every round while evaluating Astra 6.3 against GPT 6.1 Sol. |
+
+| Playbook | What it does |
+| --- | --- |
+| [`council`](playbooks/council.yaml) | Self-contained multi-model PR/stack review run by `council-lead` with its Review Crew. |
+| [`live-test`](playbooks/live-test.yaml) | Four-step live verification, evidence capture, and round-teardown workflow for `tester` seats. |
+| [`j5-release`](playbooks/j5-release.yaml) | Cuts a J5 Code stable release from nightly dogfooding through promotion and version bump. |
+| [`upstream-merge`](playbooks/upstream-merge.yaml) | Advances `j5/main` to the next stable upstream T3 Code release as a merge commit. |
 
 Model IDs are exact. When a newer model ships, update the `modelRoute` entries.
 

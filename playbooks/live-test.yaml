@@ -1,0 +1,63 @@
+title: Live-test a PR or PR stack
+description: >-
+  Four-step J5 live-testing workflow for a `tester` seat in an isolated worktree: preflight,
+  verify and capture, report, and active-resource teardown between rounds.
+steps:
+  - id: preflight
+    title: Preflight and isolation
+    persona: tester
+    prompt: |
+      1. Read the brief and any repo test skills it names (skip unchanged skills on follow-up
+         rounds). Sync your worktree to the briefed head SHA (`git fetch origin`, `git checkout
+         --detach <sha>`).
+      2. Check host memory/pressure; wrap any shared heavy-job lock around single bounded commands
+         with timeouts, never an idle shell.
+      3. Mobile only: run the repo's canonical native fingerprint check and confirm a cached build
+         exists before requesting a device lease (escalate cache misses to the Eng Lead).
+      4. Confirm isolated state (never live install/real data) and wipe or isolate disposable
+         profiles before captures.
+
+  - id: verify
+    title: Verify and capture
+    persona: tester
+    prompt: |
+      1. Boot the isolated rig (use in-place upgrade or matched seeds when before/after depends on
+         stable IDs; restart Metro with `--clear` on RN/Expo branch switches).
+      2. Verify real end-to-end paths, negative cases, and ground-truth state (DB, logs, HTTP,
+         reload/restart). Stop honestly on environment blockers — never bypass auth/TLS or fake a
+         pass. Verify surprising "before" behavior against base and check with the Builder.
+      3. In `preview_*`, target `aria-ref=<ref>` from fresh snapshots, verify theme after
+         `preview_set_appearance`, and wait ~400ms for animations. On `agent-device`, wait on
+         visible text and re-snapshot on timeouts.
+      4. Capture full-screen before/after pairs (plus crops via `ffmpeg` when small, checking both
+         desktop and mobile viewports and light/dark themes on responsive retakes).
+
+  - id: report
+    title: Inspect evidence and write report
+    persona: tester
+    prompt: |
+      1. Check `file <path>` and visually inspect captures for theme accuracy, transient banners,
+         and any private-host/data leak.
+      2. Handoff per `pr-evidence`: on repos with write access (default), do not touch GitHub —
+         record local paths, captions, and alt text for the Builder to attach via `gh --attach`.
+         Only use the browser comment-box fallback when briefed for an external fork PR without
+         write access (and confirm the comment box is empty).
+      3. Confirm unexpected failures with the Builder (with capture + logs) before filing
+         standalone issues.
+      4. Write `test-reports/<slug>/<sha>.md` via `j5_write_artifact` (verdict, commits tested,
+         `live`/`by test`/`code-only` coverage, gaps, bugs with logs, evidence manifest,
+         leftovers).
+
+  - id: teardown
+    title: Release active resources and hand back
+    persona: tester
+    prompt: |
+      1. Release every active resource (even while staying warm in a Crew): stop servers, Metro,
+         and recordings; close browser tabs; remove only disposable test connections; call
+         `device_close` (`shutdown: true`) and confirm `open: []` via `device_list`; release
+         locks/leases. Keep passive disk caches (worktree, deps, stopped home) warm, and use repo
+         teardown scripts instead of `rm -f`/`rm -rf` outside your worktree.
+      2. Send **one** verdict-first `j5_send_message` (≤5 lines) naming the artifact path, commits
+         tested, and any blockers or gaps to the Builder (and to the Eng Lead on FAIL, blocker,
+         or final PASS).
+      3. If running standalone (not waiting on more rounds), call `j5_playbook_complete`.
