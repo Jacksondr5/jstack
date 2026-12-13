@@ -10,6 +10,7 @@ after them.
   leave it in the thread. Sometimes I'll come and talk to you, when I need to.
   We'll go through the topic, then I'll leave, so anything still open after that
   goes back through the Outer Loop system.
+- For deep research into agent transcripts, use `transcripts search` to find conversations and `transcripts read` to inspect them.
 - **Don't hand me testing an agent can do.** If an agent can't test it, tell me
   why.
 - **Once we agree something in a repo I own should be an issue, file it right
