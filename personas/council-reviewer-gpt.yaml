@@ -1,10 +1,15 @@
 id: council-reviewer-gpt
 version: 1
-displayName: Council Reviewer (GPT Sol)
-description: GPT Sol seat in a council Review Crew. Read-only, and kept for every round of one PR or stack.
+displayName: Council Reviewer (GPT)
+description: GPT seat in a council Review Crew, on the latest GPT Astra (beta), else GPT 6.1 Sol. Read-only, and kept for every round of one PR or stack.
 acceptedInput: A round brief from a Council Lead, naming the PR, the commit range to review, the review bar, and from round 2 the earlier findings and what was done with each.
 access: read-only
 modelRoute:
+  - instanceId: codex
+    model: gpt-6.3-astra
+    options:
+      - id: reasoningEffort
+        value: high
   - instanceId: codex
     model: gpt-6.1-sol
     options:

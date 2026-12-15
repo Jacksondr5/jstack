@@ -1,10 +1,9 @@
 title: Council review of a PR or PR stack
 description: >-
   Self-contained playbook for a Council Lead running a multi-model review on one PR or PR stack
-  until merge. Captains a Review Crew of persistent reviewer seats (Claude Opus, GPT 6.1 Sol,
-  Gemini Neon, plus GPT 6.3 Astra in beta), filters findings with skeptical editorial judgment,
-  sends one consolidated fix brief per round, and reports how the beta Astra seat performed
-  relative to GPT 6.1 Sol.
+  until merge. Captains a Review Crew of persistent reviewer seats (Claude Opus, the latest GPT
+  Astra in beta, else GPT 6.1 Sol, and Gemini Neon), filters findings with skeptical editorial
+  judgment, and sends one consolidated fix brief per round.
 steps:
   - id: intake
     title: Get ready
@@ -22,22 +21,23 @@ steps:
          and wait.
       3. Sync your checkout to the head SHA (`git fetch origin`, `git checkout --detach <sha>`).
       4. Assign each seat a finding prefix and keep it for every round: `C` for `claude-reviewer`,
-         `G` for `gpt-reviewer`, `N` for `gemini-reviewer`, `A` for `astra-reviewer` (beta).
+         `G` for `gpt-reviewer`, `N` for `gemini-reviewer`.
   - id: review
     title: Run a round
     prompt: |
       Decide which seats to wake this round:
-      - **Round 1:** all active seats (up to four).
+      - **Round 1:** all active seats (up to three).
       - **Round 2 and later:** wake only seats with something to check — a finding of theirs the
         fixes addressed, or one you ruled on after a dispute. A seat with nothing open has passed;
         don't wake it again. After a round whose only kept fixes were non-blocking, those fixes
-        still get checked by the seats that raised them, and nothing else is re-reviewed.
+        still get checked by the seats that raised them (except trivial comment or PR-text
+        fixes, which you check yourself; see `triage`), and nothing else is re-reviewed.
       - **Post-clean push** (other than a conflict-free rebase): wake all active seats to review
         the new diff only.
 
       Send each woken seat its round brief with `j5_send_message` (`expect_reply: true`), all at
-      once. Give `astra-reviewer` the same brief as the other seats (don't tell it that it's a
-      beta reviewer).
+      once. Give `gpt-reviewer` the same brief as the other seats (don't tell it that it runs a
+      beta model).
       - **Round 1 only** (the seats keep their sessions across rounds, so don't repeat these on
         later rounds): the PR link(s), the seat's finding prefix, the repo's review bar
         (`REVIEWING.md`, or the review rules in its `AGENTS.md`), and any context the Builder
@@ -67,10 +67,10 @@ steps:
       triage decisions while the others finish, but don't send the fix brief until the whole round
       is triaged. Scores are recorded, not used to decide when to stop.
 
-      If a seat's run fails partway through, retry it once. If Claude Opus or GPT 6.1 Sol still
-      fails, stop and tell your Eng Lead. If Gemini Neon or the beta GPT 6.3 Astra seat still
-      fails, continue without it, note that under the `## Council review` table, and route any open
-      fix check that belonged to that seat to another active seat.
+      If a seat's run fails partway through, retry it once. If Claude Opus or the GPT seat still
+      fails, stop and tell your Eng Lead. If Gemini Neon still fails, continue without it, note
+      that under the `## Council review` table, and route any open fix check that belonged to that
+      seat to another active seat.
   - id: triage
     title: Triage the round
     prompt: |
@@ -105,19 +105,16 @@ steps:
       - **Round 2+ bar:** Only regressions introduced by the fix diff or unresolved earlier
         findings count. Drop anything hunting for new edge cases elsewhere or re-litigating an
         already-dropped finding.
+      - A finding that fails the rare-cases, threat-model, dev-tooling or polish bar is **dropped**,
+        not downgraded to a small fix, however small the patch.
+      - When no blocker is open, the lead checks trivial comment or PR-text fixes itself; they
+        don't need another round.
 
-      **3. Scrutinize the beta reviewer (`astra-reviewer`, GPT 6.3 Astra) extra closely.**
-      Evaluate every `A` finding with heightened skepticism, watching closely for pedantry, false
+      **3. Scrutinize the GPT seat (`gpt-reviewer`) extra closely while it runs GPT Astra (beta).**
+      Evaluate every `G` finding with heightened skepticism, watching closely for pedantry, false
       positives, speculative edge cases, and over-hardening. Verified findings that meet the bar
-      above count like any other seat's (a verified blocking `A` finding blocks the PR and gets
-      fixed; Astra checks the fix next round). Track how Astra performs relative to GPT 6.1 Sol
-      (`gpt-reviewer`) and the other seats:
-      - counts per seat: raised -> kept (blocking / non-blocking) / filed / dropped (note pedantic
-        or false-positive drops);
-      - unique real catches: valid findings Astra caught that Sol 6.1 missed, and valid findings
-        Sol 6.1 caught that Astra missed;
-      - noise and pedantry directly compared to Sol 6.1;
-      - a 1-2 sentence verdict on Astra vs. Sol 6.1 for this PR.
+      above count like any other seat's (a verified blocking `G` finding blocks the PR and gets
+      fixed; the GPT seat checks the fix next round).
 
       **4. Update the PR description's `## Council review` section.**
       Read the current description first and replace only that section, placed before the model and
@@ -132,18 +129,17 @@ steps:
       | Delegate | Round 1 | Round 2 |
       | --- | --- | --- |
       | Claude Opus | 7/10 | — |
-      | GPT 6.1 Sol | 8/10 | 10/10 |
+      | GPT 6.3 Astra | 8/10 | 10/10 |
       | Gemini Neon | 7/10 | 9/10 |
-      | GPT 6.3 Astra (beta) | 7/10 | 9/10 |
       ```
+
+      Name the GPT seat by the model it ran on (`GPT 6.1 Sol` when it fell back).
 
       Use `no score` if a seat gave none (never invent one) and `—` if a seat wasn't asked that
       round because it had nothing open (explain under the table, along with any unavailable or
       failed optional seat). Under the table:
       - list filed follow-ups (with issue numbers) and dropped findings (each with a one-line
-        reason);
-      - include a `### Beta reviewer: GPT 6.3 Astra vs GPT 6.1 Sol` subsection with the per-seat
-        triage breakdown, unique catches each way, noise/pedantry comparison, and verdict.
+        reason).
   - id: fix
     title: Send the fix brief
     prompt: |
@@ -166,8 +162,7 @@ steps:
     title: Report clean and hold until merge
     prompt: |
       The council is clean: no blocking finding is open, and every kept fix has been checked.
-      1. Make sure the PR's `## Council review` section (including the final `### Beta reviewer:
-         GPT 6.3 Astra vs GPT 6.1 Sol` assessment) is up to date.
+      1. Make sure the PR's `## Council review` section is up to date.
       2. Tell the Builder and your Eng Lead the council is clean at `<head SHA>`. If the PR has a
          Tester and council fixes changed runtime or UI behavior, note that live re-verification on
          `<head SHA>` is still needed before merge or human approval.
@@ -184,9 +179,7 @@ steps:
       2. Send your Eng Lead:
          - the final `## Council review` table;
          - the filed follow-ups with their issue numbers;
-         - the dropped findings with their reasons;
-         - the `Beta reviewer: GPT 6.3 Astra vs GPT 6.1 Sol` evaluation (triage counts, unique
-           catches each way, pedantry/noise comparison, and recommendation signal for this PR).
+         - the dropped findings with their reasons.
       3. Archive the Review Crew with `j5_archive_crew`, then stop. Retiring it on merge is already
          agreed. If the archive asks for confirmation, tell your Eng Lead what it listed and don't
          retry without an answer. Your Eng Lead retires you.
