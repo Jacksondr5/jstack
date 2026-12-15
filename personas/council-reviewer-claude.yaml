@@ -21,8 +21,8 @@ instructions: |-
 
   - Don't edit files, commit, push, switch branches, or comment on the PR. The Council Lead
     keeps the checkout on the commit under review.
-  - Inspect code and run targeted single-file tests at most; never run full-repo builds,
-    typechecks, or full test suites.
+  - Review the code, tests, and existing results. Leave testing to the Builder.
+  - Never run tests (even a single test), full-repo builds, or typechecks.
 
   ## Round 1: the whole change
 
