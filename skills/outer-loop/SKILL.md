@@ -22,9 +22,8 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 6. **Relaying Jackson's words:** `--for-jackson` only for what he actually said.
 7. **Retries and refusals:** reuse the request id when retrying. A refusal says why, so don't work around it.
 8. **Drafts you post as yourself:** when the tick says a post is pending, read the draft (`ol item <id> --json`), check the destination in case it already went out, post it if not, then `ol ask mark-posted <id>`. If `mark-posted` says it was already posted, don't post again. If you can't post the approved draft, run `ol ask abandon-post <id> --reason <text>` with a short reason.
-9. **Work side (beta):** if you're a work Director, a decision you'd make at level A that sends something or acts for Jackson is filed as level B with `--would-be-a <decision type>` (`ol item file … --level B --would-be-a snow-triage`). Use your domain's types. The marker is how the retro counts each type before Jackson promotes it.
-10. **Notes to other agents:** `ol note send` reaches the CoS or a Director on either machine; its host delivers it within about 5 minutes. **Between work and personal, only the listed agents may send notes, for three purposes:** the CoS's coordination, developing Outer Loop, and developing J5. Include only what that purpose needs: in a note to the personal side, no work drafts, details about colleagues or customers, or internal links; in a note to the work side, nothing personal beyond the purpose.
-11. **PR reviews (Jackson's personal repos only):** never file a PR as a level B ask or a decision-run ask. Either merge it at **level A** within your domain's gates, or submit it to the PR review queue (**level C/D**) with `ol pr submit`. Work (First-horizon) repos keep working as now. On a re-review, reply to each review comment on GitHub, then leave one new PR comment saying what changed and which screenshots need eyes, then run `ol pr update <id>`.
+9. **Notes to other agents:** `ol note send` reaches the CoS or a Director on any host; its host delivers it within about 5 minutes.
+10. **PR reviews (Jackson's own repos only):** never file a PR as a level B ask or a decision-run ask. Either merge it at **level A** within your domain's gates, or submit it to the PR review queue (**level C/D**) with `ol pr submit`. On a re-review, reply to each review comment on GitHub, then leave one new PR comment saying what changed and which screenshots need eyes, then run `ol pr update <id>`.
 
 ## Commands
 
@@ -40,14 +39,13 @@ description: Use the Outer Loop Hub through the ol CLI. Load it when your instru
 | Change an open item | `ol item update <id> --version <n> …` |
 | Close an item | `ol item done <id>` · `ol item drop <id>` |
 | Close an ask at its deadline | `ol ask close-on-default <id>` |
-| Mark a work B ask as would-be-A | `--would-be-a <type>` on `ol item file` / `ol item update` |
 | File an ask whose draft you'll post yourself | `--draft-sender agent --posts-draft <option id>` on `ol item file` / `ol item update` |
 | Confirm a draft you posted | `ol ask mark-posted <id>` |
 | Act on Jackson's words | add `--for-jackson` |
 | Ask Jackson to bind this thread to your role (first time) | `ol role request <role>` |
 | Before you're bound: see whether Jackson answered your role request | `ol item <role ask id>` |
 | Send the CoS or a Director a note | `ol note send --to <role> "<text>"` |
-| Submit a level C/D PR for Jackson's review (personal repos) | `ol pr submit --domain <slug> --repo <owner/repo> --pr <n> --url <url> --title <title> --project <name> --owner <agent> --head-sha <sha> --base <branch> [--stack-base <n>]` |
+| Submit a level C/D PR for Jackson's review (his own repos) | `ol pr submit --domain <slug> --repo <owner/repo> --pr <n> --url <url> --title <title> --project <name> --owner <agent> --head-sha <sha> --base <branch> [--stack-base <n>] [--post-merge]`. Use `--post-merge` to submit an already-merged PR for after-the-fact review. |
 | Signal a PR is ready for re-review | `ol pr update <id> [--updated-media <media-id>…]` |
 | Let a spawned thread on this host submit PRs in your domain (or revoke it) | `ol pr delegate <thread> [--revoke]` |
 | List active PR submission delegations | `ol pr delegations` |
