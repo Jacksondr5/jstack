@@ -168,8 +168,7 @@ steps:
          `apps/server/src/j5/a2a/Migrations.ts` as a new commit, and wait for green J5 CI.
       2. Merge with the merge method. Never squash, rebase or bypass the ruleset.
       3. Check `git merge-base --is-ancestor <target> origin/j5/main` and J5 CI on the push run.
-      4. Run one iPhone checkpoint on the merged `j5/main` and send Jackson its links.
-      5. Close the waits and issues the advance fixed; comment on those still waiting. Every agreed
+      4. Close the waits and issues the advance fixed; comment on those still waiting. Every agreed
          follow-up is an issue in the milestone, including any Cursor failure reported late.
-      6. Tell the Director the advance merged. Releasing follows its own playbook.
+      5. Tell the Director the advance merged. Releasing follows its own playbook.
       Complete the playbook.

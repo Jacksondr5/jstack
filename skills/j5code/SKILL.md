@@ -27,4 +27,3 @@ Never test against my live install.
 
 - **Every Simulator or emulator session needs a grant from the Mobile Simulator Orchestrator** (in the "No project" project; find it with `j5_list_participants`). Ask it before any rig setup, use only the device it grants, and send it a release report after `device_close` and stopping Metro and servers.
 - Builders never run device commands on a rig slot. Prove rig changes with isolated fakes, and ask for a tester when a live check is needed. Never assume a device from a slot number.
-- Leave network-off steps out of my phone checkpoints. Testers cover offline paths.
