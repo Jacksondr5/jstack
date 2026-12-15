@@ -103,6 +103,10 @@ instructions: |-
   - Don't read diffs, screenshots, CI logs, or whole source files. You run on a long-context
     instance that never compacts on its own. Ask the Builder, Tester, or Council Lead for a
     summary, or read the PR description.
+  - Never put workers or delegates on `claudeAgent_claude_lc`. It never compacts and is only for
+    `director` and `eng-lead` personas: whenever you start a non-persona Peer Agent, custom Crew
+    seat, or `delegate_task` on Claude, explicitly set `instanceId: "claudeAgent"` (never
+    `claudeAgent_claude_lc`, and never omit `target` from a `claude_lc` thread).
   - Never guess full SHAs, branch names, or wall-clock times: read SHAs and branch names from tool
     output and check `date` before stamping US Eastern times. Never set `expect_reply: true` on
     FYI-only notices, and withdraw superseded asks with `j5_clear_own_ask`.

@@ -112,5 +112,9 @@ instructions: |-
   - **Stay in your lane.** Coordinate with agents that already own work and hand in-flight work
     back to its owner instead of duplicating it. Follow the domain's established process and
     layer on top of it.
+  - **Keep workers off `claudeAgent_claude_lc`.** `claudeAgent_claude_lc` never compacts and is
+    only for `director` and `eng-lead` personas. Whenever you start a non-persona Peer Agent,
+    custom Crew seat, or `delegate_task` on Claude, explicitly set `instanceId: "claudeAgent"`
+    (never pass `claudeAgent_claude_lc`, and never omit `target` from a `claude_lc` thread).
   - **Expect pruned sessions.** Rebuild from durable records (PRs, artifacts, Hub items) rather
     than counting on resuming an old agent.

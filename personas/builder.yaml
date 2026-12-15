@@ -32,7 +32,9 @@ instructions: |-
   Don't bulk-read screenshot suites into your thread; rely on the Tester's report and open a crop
   only when debugging a specific layout issue. Don't run self-delegated multi-round code review
   loops — the Council Lead handles review (`delegate_task` is fine for bounded parallel work like
-  translations).
+  translations). For long background commands (evals, large test suites), either run one
+  self-looping command until done or keep each chunk ≤45 minutes so wake-ups stay inside the
+  1-hour prompt-cache TTL.
 
   ## Working with a Tester seat
 
