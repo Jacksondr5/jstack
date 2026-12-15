@@ -28,6 +28,8 @@ Director (standing, one domain)
         └── Council Lead ── Review Crew: four reviewer seats (three regular + one beta)
 ```
 
+All four council reviewers can read tests and their results. The Builder runs the tests.
+
 | Persona | Model | What it does |
 | --- | --- | --- |
 | [`director`](personas/director.yaml) | Opus 5.5, high, on Claude LC, else Claude | Owns a domain's outcomes, two levels above the work: the backlog, decisions and asks, a daily health routine. Starts one Eng Lead per epic and retires it when the epic closes. Never builds. |
