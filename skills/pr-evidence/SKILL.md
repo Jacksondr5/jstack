@@ -29,7 +29,7 @@ Use `gh pr create --attach` or `gh pr edit --attach` (supported in `gh` 2.99+; a
 1. Read the current PR description first when editing an existing PR so you keep every other section (such as `## Council review`) intact, and write the updated body to a local file (for example `/tmp/pr-body.md`).
 2. Reference each local file inline in that Markdown file:
    - Images: `![Viewer search with no matches, after](/abs/path/after.png)` (the alt text stays as written).
-   - Videos: put `![demo](/abs/path/demo.mp4)` on its own paragraph line so GitHub renders an inline player. Never append `#alt` to a video `--attach` argument.
+   - Videos: attach with `--attach` (don't reference inside a `<video>` tag — `gh` won't rewrite it), then wrap the appended hosted URL in `<video src="https://…" title="What it shows"></video>` on its own line and remove the bare URL line. Never append `#alt` to a video `--attach` argument.
 3. Run one command with repeatable `--attach` flags (up to 50 files per command):
    ```bash
    gh pr edit <n> --body-file /tmp/pr-body.md \
@@ -51,7 +51,7 @@ Never commit screenshots or videos to the PR's own branch.
 3. Answer it with `preview_act`, `action: "upload"`, and every file's absolute path in `paths`. Several files go in one call (at most 20 files per batch).
 4. Wait until the box holds one `github.com/user-attachments/assets/…` URL per file, and read them with `preview_evaluate` on `textarea[placeholder="Leave a comment"]`. GitHub writes an `<img>` tag for each image and a bare URL for each video. If the count doesn't match the files, post nothing: retry once, then report it.
 5. Empty the box (select all, delete) and check it's empty. Never submit it.
-6. Put the URLs in the PR description.
+6. Put the URLs in the PR description, wrapping each video URL in `<video src="https://…" title="What it shows"></video>` on its own line.
 
 An upload through the comment box stays private (a signed-out GET returns 404) until a description embeds it, and we can't delete it ourselves afterwards, only GitHub Support can. Upload only what goes in the PR.
 
@@ -65,7 +65,7 @@ Check repository visibility first (`gh repo view --json visibility -q .visibilit
 ## Present
 
 - Before/after pairs in the PR description, each with a one-line caption saying which state it shows.
-- Alt text names the caption and the side: `alt="Viewer search with no matches, after"`, not `alt="After"` or the file name GitHub filled in. Viewers that show images on their own, like J5's, show only the alt text.
+- Alt text names the caption and the side: `alt="Viewer search with no matches, after"`, not `alt="After"` or the file name GitHub filled in. Give every `<video>` a `title` saying what it shows, the same way. Viewers that show media on their own, like J5's, show only the alt text or title.
 - When a later push changes the UI, replace the images in the description, uploading new files under new names. Don't post a new "evidence" comment on every push.
 - Keep captions to what the image shows. Commit SHAs, temp paths, fixture receipts and capture logs bury the images.
 - If you couldn't capture something, say so in the description. Never imply a UI was verified when it wasn't.
