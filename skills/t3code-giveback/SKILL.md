@@ -54,7 +54,7 @@ Each open item has its own agent, in its own thread in this project. The thread 
 - receives the watcher's messages for items that have no agent;
 - checks that the timers ran, that a backup exists, and that every recorded agent still answers.
 
-To start an item's agent, the dispatcher uses `j5_spawn_agent` in this project, with Claude Opus 5.5, the thread title above, and a hand-off as the brief. The hand-off names the item by ID and title, and says where it stands, what waits on Jackson, where its branch, worktree and draft texts are, and what to do next. Local paths belong in the hand-off, never on the dashboard.
+To start an item's agent, the dispatcher uses `j5_spawn_agent` in this project, with Claude Opus 5.6, the thread title above, and a hand-off as the brief. The hand-off names the item by ID and title, and says where it stands, what waits on Jackson, where its branch, worktree and draft texts are, and what to do next. Local paths belong in the hand-off, never on the dashboard.
 
 ## Asking Jackson
 
